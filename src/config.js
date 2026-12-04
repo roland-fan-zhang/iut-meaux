@@ -38,8 +38,8 @@ const THEMES = {
     tree: '#cfd3d8',
     trunk: '#a3a9b0',
     lamp: '#a3a9b0',
-    accent: '#2f7df6', // bleu des trajectoires : sélection, itinéraires
-    scan: '#5d9eff',
+    accent: '#2f2a86', // bleu de la charte UGE : sélection, itinéraires, boutons
+    scan: '#6d68c9',
   },
   sombre: {
     background: '#0b0d10',
@@ -77,8 +77,8 @@ const THEMES = {
     tree: '#7d848c',
     trunk: '#5c6269',
     lamp: '#9aa1a9',
-    accent: '#3e8cff',
-    scan: '#a3c6ff',
+    accent: '#7e78e0', // bleu UGE éclairci pour rester lisible sur fond sombre
+    scan: '#b3afee',
   },
 };
 

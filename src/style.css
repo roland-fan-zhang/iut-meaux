@@ -2,7 +2,7 @@
   --bg: #0b0d10;
   --fg: #eef1f4;
   --muted: rgba(238, 241, 244, 0.66);
-  --accent: #3e8cff;
+  --accent: #7e78e0;
   --panel: rgba(12, 14, 17, 0.8);
   /* Unité qui suit la taille de l'écran (≈ 19 px en 1080p, ≈ 38 px en 4K à 100 %). */
   --u: min(1vw, 1.78vh);
@@ -743,7 +743,7 @@ body.theme-clair {
   --bg: #eef0f3;
   --fg: #1d232a;
   --muted: rgba(29, 35, 42, 0.62);
-  --accent: #2f7df6;
+  --accent: #2f2a86; /* bleu de la charte UGE */
   --panel: rgba(255, 255, 255, 0.9);
 }
 
