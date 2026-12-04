@@ -32,7 +32,7 @@ void main() {
   float side = abs(vSide);
   float edge = 1.0 - smoothstep(0.7, 1.0, side);
   // Chevrons qui avancent vers l'entrée.
-  float phase = fract((vU - uTime * 3.5) / 3.2 - side * 0.18);
+  float phase = fract((vU - uTime * 3.5) / 3.2 + side * 0.18); // pointe au milieu, en avant
   float chevron = smoothstep(0.0, 0.06, phase) * (1.0 - smoothstep(0.28, 0.36, phase));
   // Tête lumineuse pendant que le tracé se dessine.
   float head = (1.0 - smoothstep(0.0, 6.0, front - vU)) * step(uDraw, 0.999);

@@ -63,6 +63,15 @@ const rig = createCameraRig(camera, canvas);
 
 // --- Vues prédéfinies, itinéraires, panneaux, mode veille (phase 4) -----------------------------
 const views = Object.fromEntries(CONFIG.views.map((v) => [v.id, v.target ? viewFromConfig(v) : rig.home]));
+
+/** Vue prédéfinie ; celles décrites par un rectangle (`fit`) sont cadrées pour l'écran du moment. */
+function viewFor(id) {
+  const v = CONFIG.views.find((view) => view.id === id);
+  if (!v?.fit) return views[id];
+  const [e0, n0, e1, n1] = v.fit;
+  const corners = [[e0, n0], [e1, n0], [e1, n1], [e0, n1]].map(([e, n]) => new THREE.Vector3(e, 0, -n));
+  return frameOnScreen(corners, (90 - v.elevation) * DEG, v.azimuth * DEG);
+}
 const itineraries = createItineraries(scene, EXTRAS, world.entrances[0]);
 const panels = createPanels({
   onView: (id) => goToView(id),
@@ -78,7 +87,7 @@ function goToView(id) {
   select(null);
   panels.close();
   panels.setActiveView(id);
-  rig.flyTo(views[id], 1.8);
+  rig.flyTo(viewFor(id), 1.8);
 }
 
 function showItinerary(id, { fromAttract = false } = {}) {
@@ -162,7 +171,7 @@ function clearItinerary() {
 
 const attract = createAttract({
   rig,
-  views,
+  viewFor,
   routes: itineraries.routes,
   showItinerary,
   hideItinerary: clearItinerary,
