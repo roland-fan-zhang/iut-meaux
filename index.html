@@ -40,6 +40,15 @@
       <button class="panel-close" id="panel-close" aria-label="Fermer">×</button>
       <div class="panel-body" id="panel-body"></div>
     </aside>
+    <div class="qr-overlay" id="qr-overlay" hidden>
+      <div class="qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+        <button class="qr-close" id="qr-close" aria-label="Fermer le QR code">×</button>
+        <span class="card-sigle" id="qr-sigle"></span>
+        <h2 class="qr-title" id="qr-title"></h2>
+        <div class="qr-code" id="qr-code" role="img" aria-label="QR code de la formation"></div>
+        <p class="qr-hint" id="qr-hint"></p>
+      </div>
+    </div>
 
     <nav class="dock" aria-label="Vues et informations">
       <div class="dock-group" id="dock-views"></div>

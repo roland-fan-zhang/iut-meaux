@@ -37,8 +37,10 @@ export const CONTENU = {
   formations: {
     titre: 'Formations sur le site de Meaux',
     intro: "Trois Bachelors universitaires de technologie (BUT), en trois ans après le bac.",
-    scan: 'Scannez un QR code avec votre téléphone pour ouvrir la fiche de la formation.',
-    // lien : fiche de la formation sur formations.univ-gustave-eiffel.fr, affichée en QR code.
+    scan: 'Touchez une formation pour afficher son QR code.',
+    consigneQr: "Scannez ce code avec l'appareil photo de votre téléphone pour ouvrir la fiche de la formation.",
+    // lien : fiche de la formation sur formations.univ-gustave-eiffel.fr, affichée en QR code
+    // en grand au centre de l'écran quand on touche la formation.
     liste: [
       {
         sigle: 'BUT MMI',

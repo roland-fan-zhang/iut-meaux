@@ -12,6 +12,7 @@ const ICONS = {
   plan: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
   formations: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>',
   telephone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h.01M17.5 17.5H21V21h-3.5z"/>',
   itineraires: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
 };
 
@@ -29,6 +30,7 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
   const attract = document.getElementById('attract');
   const entranceLabel = document.getElementById('entrance-label');
   const entranceTag = entranceLabel.querySelector('.label-tag');
+  const qrOverlay = document.getElementById('qr-overlay');
   let kind = null; // contenu affiché dans le panneau : 'building', 'formations', 'itineraires'
   let routes = [];
 
@@ -51,6 +53,11 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
     onPanelClose?.();
   });
   document.getElementById('route-chip-close').addEventListener('click', () => onItineraryClose());
+  // QR code en grand : la croix ou un toucher à côté de la fenêtre le referment.
+  document.getElementById('qr-close').addEventListener('click', () => api.hideQr());
+  qrOverlay.addEventListener('click', (e) => {
+    if (e.target === qrOverlay) api.hideQr();
+  });
 
   // Boutons à l'intérieur du panneau (délégation).
   body.addEventListener('click', (e) => {
@@ -58,6 +65,7 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
     if (!t) return;
     if (t.dataset.action) api.toggle(t.dataset.action, true);
     if (t.dataset.route) onItinerary(t.dataset.route);
+    if (t.dataset.formation) api.showQr(CONTENU.formations.liste[Number(t.dataset.formation)]);
   });
 
   function open(newKind, html) {
@@ -105,15 +113,18 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
          ${f.scan ? `<p class="panel-scan">${icon('telephone')}<span>${esc(f.scan)}</span></p>` : ''}
          <div class="cards">${f.liste
            .map(
-             (x) => `<article class="card">
-               <div class="card-text">
+             (x, i) => {
+               const text = `<div class="card-text">
                  <span class="card-sigle">${esc(x.sigle)}</span>
                  <h3>${esc(x.intitule)}</h3>
                  <p>${esc(x.resume)}</p>
                  ${x.parcours?.length ? `<p class="card-parcours">Parcours : ${x.parcours.map(esc).join(' · ')}</p>` : ''}
-               </div>
-               ${x.lien ? `<div class="card-qr" role="img" aria-label="QR code : fiche du ${esc(x.sigle)}">${qrSvg(x.lien)}</div>` : ''}
-             </article>`,
+               </div>`;
+               // Avec un lien, la carte entière se touche et ouvre le QR code en grand.
+               return x.lien
+                 ? `<button class="card card-btn" data-formation="${i}">${text}<span class="card-qr-btn">${icon('qr')}<span>QR code</span></span></button>`
+                 : `<article class="card">${text}</article>`;
+             },
            )
            .join('')}</div>
          <p class="panel-foot">${esc(f.pied)}</p>`,
@@ -144,7 +155,22 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
       if (which === 'itineraires') api.showItineraries();
     },
 
+    /** QR code d'une formation, en grand au centre de l'écran. */
+    showQr(formation) {
+      if (!formation?.lien) return;
+      document.getElementById('qr-sigle').textContent = formation.sigle;
+      document.getElementById('qr-title').textContent = formation.intitule;
+      document.getElementById('qr-code').innerHTML = qrSvg(formation.lien);
+      document.getElementById('qr-hint').textContent = CONTENU.formations.consigneQr ?? '';
+      qrOverlay.hidden = false;
+    },
+
+    hideQr() {
+      qrOverlay.hidden = true;
+    },
+
     close() {
+      api.hideQr();
       panel.hidden = true;
       kind = null;
       for (const b of document.querySelectorAll('[data-open]')) b.classList.remove('is-active');

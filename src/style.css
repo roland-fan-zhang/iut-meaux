@@ -191,7 +191,9 @@ body {
 
 .dock-btn,
 .panel-btn,
-.route-btn {
+.route-btn,
+.card-btn,
+.qr-close {
   font: inherit;
   color: inherit;
   border: 0;
@@ -371,26 +373,120 @@ body {
   min-width: 0;
 }
 
-/* QR code : fond blanc dans tous les thèmes, assez grand pour un téléphone à un mètre. */
-.card-qr {
-  flex: none;
-  width: calc(var(--u) * 8.6);
-  aspect-ratio: 1;
-  border-radius: calc(var(--u) * 0.5);
-  overflow: hidden;
-  background: #fff;
+/* Carte touchable : elle ouvre le QR code de la formation en grand. */
+.card-btn {
+  width: 100%;
+  text-align: left;
+  transition: transform 0.12s ease, background 0.12s ease;
 }
 
-.card-qr svg {
+.card-btn:active {
+  transform: scale(0.985);
+  background: rgba(127, 127, 127, 0.2);
+}
+
+.card-qr-btn {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 0.3);
+  padding: calc(var(--u) * 0.7) calc(var(--u) * 0.8);
+  border-radius: calc(var(--u) * 0.8);
+  background: var(--accent);
+  color: #fff;
+  font-size: calc(var(--u) * 0.8);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card-qr-btn svg {
+  width: calc(var(--u) * 2.4);
+  height: calc(var(--u) * 2.4);
+}
+
+/* --- QR code en grand au centre de l'écran --- */
+.qr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 20, 26, 0.45);
+  animation: qr-fade 0.25s ease;
+}
+
+.qr-overlay[hidden] {
+  display: none;
+}
+
+/* Fond blanc dans tous les thèmes : les lecteurs de QR code en ont besoin. */
+.qr-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
+  max-width: calc(100vw - var(--u) * 4);
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 2.6) calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 2);
+  background: #fff;
+  color: #1d232b;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: qr-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.qr-title {
+  max-width: calc(var(--u) * 30);
+  margin: 0;
+  font-size: calc(var(--u) * 1.9);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.qr-code {
+  width: min(calc(var(--u) * 26), 52vh, 80vw);
+  aspect-ratio: 1;
+}
+
+.qr-code svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* Écran large : panneau des formations un peu plus large, pour le texte à côté des QR codes. */
-@media (orientation: landscape) {
-  .panel[data-kind='formations'] {
-    width: calc(var(--u) * 36);
+.qr-hint {
+  max-width: calc(var(--u) * 28);
+  margin: 0;
+  font-size: calc(var(--u) * 1.1);
+  line-height: 1.4;
+  color: #5b6470;
+}
+
+.qr-close {
+  position: absolute;
+  top: calc(var(--u) * 1);
+  right: calc(var(--u) * 1);
+  width: calc(var(--u) * 3.4);
+  height: calc(var(--u) * 3.4);
+  border-radius: 50%;
+  background: #eef0f3;
+  color: #1d232b;
+  font-size: calc(var(--u) * 2);
+  line-height: 1;
+}
+
+@keyframes qr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes qr-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
   }
 }
 
@@ -579,6 +675,11 @@ body.is-attract .dock {
   /* Écran étroit : le bandeau de l'itinéraire passe sous le logo. */
   .route-chip {
     top: calc(var(--u) * 7.6);
+  }
+
+  /* QR code en grand : on profite de la largeur de l'écran. */
+  .qr-code {
+    width: min(62vw, 46vh);
   }
 }
 
