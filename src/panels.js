@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
 import { CONTENU } from './data/contenu.js';
+import { qrSvg } from './qr.js';
 
 // Interface tactile de la phase 4 : barre de vues, fiches, formations, itinéraires, mode veille.
 
@@ -10,6 +11,7 @@ const ICONS = {
   parking: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 17V7h3.5a3 3 0 0 1 0 6H10"/>',
   plan: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
   formations: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>',
+  telephone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
   itineraires: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
 };
 
@@ -100,13 +102,17 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
         `<p class="panel-kicker">IUT de Meaux</p>
          <h2>${esc(f.titre)}</h2>
          <p class="panel-desc">${esc(f.intro)}</p>
+         ${f.scan ? `<p class="panel-scan">${icon('telephone')}<span>${esc(f.scan)}</span></p>` : ''}
          <div class="cards">${f.liste
            .map(
              (x) => `<article class="card">
-               <span class="card-sigle">${esc(x.sigle)}</span>
-               <h3>${esc(x.intitule)}</h3>
-               <p>${esc(x.resume)}</p>
-               ${x.parcours?.length ? `<p class="card-parcours">Parcours : ${x.parcours.map(esc).join(' · ')}</p>` : ''}
+               <div class="card-text">
+                 <span class="card-sigle">${esc(x.sigle)}</span>
+                 <h3>${esc(x.intitule)}</h3>
+                 <p>${esc(x.resume)}</p>
+                 ${x.parcours?.length ? `<p class="card-parcours">Parcours : ${x.parcours.map(esc).join(' · ')}</p>` : ''}
+               </div>
+               ${x.lien ? `<div class="card-qr" role="img" aria-label="QR code : fiche du ${esc(x.sigle)}">${qrSvg(x.lien)}</div>` : ''}
              </article>`,
            )
            .join('')}</div>

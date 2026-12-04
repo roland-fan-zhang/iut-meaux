@@ -358,9 +358,56 @@ body {
 }
 
 .card {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
   padding: calc(var(--u) * 1.1) calc(var(--u) * 1.2);
   border-radius: calc(var(--u) * 1);
   background: rgba(127, 127, 127, 0.1);
+}
+
+.card-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* QR code : fond blanc dans tous les thèmes, assez grand pour un téléphone à un mètre. */
+.card-qr {
+  flex: none;
+  width: calc(var(--u) * 8.6);
+  aspect-ratio: 1;
+  border-radius: calc(var(--u) * 0.5);
+  overflow: hidden;
+  background: #fff;
+}
+
+.card-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Écran large : panneau des formations un peu plus large, pour le texte à côté des QR codes. */
+@media (orientation: landscape) {
+  .panel[data-kind='formations'] {
+    width: calc(var(--u) * 36);
+  }
+}
+
+.panel-scan {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  margin: calc(var(--u) * -0.4) 0 calc(var(--u) * 1.1);
+  font-size: calc(var(--u) * 0.95);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.panel-scan svg {
+  flex: none;
+  width: calc(var(--u) * 1.5);
+  height: calc(var(--u) * 1.5);
 }
 
 .card-sigle {

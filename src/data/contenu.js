@@ -37,27 +37,29 @@ export const CONTENU = {
   formations: {
     titre: 'Formations sur le site de Meaux',
     intro: "Trois Bachelors universitaires de technologie (BUT), en trois ans après le bac.",
+    scan: 'Scannez un QR code avec votre téléphone pour ouvrir la fiche de la formation.',
+    // lien : fiche de la formation sur formations.univ-gustave-eiffel.fr, affichée en QR code.
     liste: [
       {
         sigle: 'BUT MMI',
         intitule: "Métiers du multimédia et de l'internet",
         resume: 'Créer des sites et des applications web, des contenus multimédias et la communication numérique.',
         parcours: [],
-        lien: 'https://iut.univ-gustave-eiffel.fr/but/mmi',
+        lien: 'https://formations.univ-gustave-eiffel.fr/bachelor-universitaire-de-technologie/detail/metiers-du-multimedia-de-linternet-site-de-champs-264',
       },
       {
         sigle: 'BUT GEA',
         intitule: 'Gestion des entreprises et des administrations',
         resume: "Gérer une organisation : comptabilité, contrôle de gestion, ressources humaines et pilotage par les données.",
         parcours: [],
-        lien: 'https://iut.univ-gustave-eiffel.fr/but/gea',
+        lien: 'https://formations.univ-gustave-eiffel.fr/bachelor-universitaire-de-technologie/detail/gestion-des-entreprises-des-administrations-gea-11',
       },
       {
         sigle: 'BUT TC',
         intitule: 'Techniques de commercialisation',
         resume: 'Vendre, négocier et communiquer : marketing, relation client et développement commercial.',
         parcours: [],
-        lien: 'https://iut.univ-gustave-eiffel.fr/but/tc',
+        lien: 'https://formations.univ-gustave-eiffel.fr/bachelor-universitaire-de-technologie/detail/techniques-de-commercialisation-tc-site-de-meaux-262',
       },
     ],
     pied: 'Plus d’informations : iut.univ-gustave-eiffel.fr',
