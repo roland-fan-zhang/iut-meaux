@@ -1,3 +1,6 @@
+// Figtree (licence libre SIL OFL) : la police libre la plus proche de TT Norms, celle de la charte UGE.
+// Intégrée au fichier final : aucune connexion nécessaire.
+import '@fontsource-variable/figtree';
 import './style.css';
 import * as THREE from 'three';
 import logoUrl from './assets/logo-uge-blanc.svg';

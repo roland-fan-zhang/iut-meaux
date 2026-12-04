@@ -48,3 +48,4 @@ npm run data     # retélécharge les données IGN dans src/data/site.json
 - Repérage du parking, des arbres et des toits : IGN, BD ORTHO®, Licence Ouverte Etalab 2.0.
 - Style des façades : vues de rue Mapillary (CC BY-SA), consultées comme repère, non intégrées à l'application.
 - Logo : Université Gustave Eiffel (fichier officiel, non modifié).
+- Police : Figtree (Erik Kennedy, SIL Open Font License 1.1), proche de TT Norms, la police de la charte UGE.
