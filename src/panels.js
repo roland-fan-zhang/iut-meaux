@@ -13,7 +13,7 @@ const ICONS = {
   plan: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
   formations: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>',
   telephone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
-  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h.01M17.5 17.5H21V21h-3.5z"/>',
+  chevron: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
   itineraires: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
 };
 
@@ -123,7 +123,7 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
                </div>`;
                // Avec un lien, la carte entière se touche et ouvre le QR code en grand.
                return x.lien
-                 ? `<button class="card card-btn" data-formation="${i}">${text}<span class="card-qr-btn">${icon('qr')}<span>QR code</span></span></button>`
+                 ? `<button class="card card-btn" data-formation="${i}">${text}<span class="card-chevron">${icon('chevron')}</span></button>`
                  : `<article class="card">${text}</article>`;
              },
            )

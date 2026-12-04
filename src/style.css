@@ -385,24 +385,17 @@ body {
   background: rgba(127, 127, 127, 0.2);
 }
 
-.card-qr-btn {
+/* Simple chevron : la carte se touche. */
+.card-chevron {
   flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 0.3);
-  padding: calc(var(--u) * 0.7) calc(var(--u) * 0.8);
-  border-radius: calc(var(--u) * 0.8);
-  background: var(--accent);
-  color: #fff;
-  font-size: calc(var(--u) * 0.8);
-  font-weight: 700;
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
 }
 
-.card-qr-btn svg {
-  width: calc(var(--u) * 2.4);
-  height: calc(var(--u) * 2.4);
+.card-chevron svg {
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 2);
 }
 
 /* --- QR code en grand au centre de l'écran --- */
