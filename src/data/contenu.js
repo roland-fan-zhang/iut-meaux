@@ -22,10 +22,9 @@ export const CONTENU = {
         'Relié au bâtiment principal par une passerelle',
       ],
     },
+    // Sans description ni points, toucher le bâtiment affiche seulement son nom, sans fiche.
     BATIMENT0000002498210998: {
       nom: 'Passerelle',
-      description: 'Un couloir sur deux niveaux qui relie les deux bâtiments.',
-      points: ["On passe dessous pour rejoindre l'entrée principale depuis le parvis"],
     },
   },
 

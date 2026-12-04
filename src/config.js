@@ -135,7 +135,8 @@ export const CONFIG = {
     },
     // Passerelle (couloir) entre les deux : on passe dessous à pied. Deux étages seulement,
     // alignés sur les deux derniers niveaux du bâtiment en béton : le passage fait donc 8 m de haut.
-    BATIMENT0000002498210998: { facade: 'pont', tone: 'concrete', parapet: 0.8, clearance: 8.0 },
+    // joinTo : dans les données IGN, elle s'arrête à 0,9 m du navire ; ses bouts sont prolongés jusqu'à sa façade.
+    BATIMENT0000002498210998: { facade: 'pont', tone: 'concrete', parapet: 0.8, clearance: 8.0, joinTo: ['BATIMENT0000000336688541'] },
   },
 
   // Coque de béton au pied de la verrière du navire : hauteur côté sud et côté proue, débord en tête.

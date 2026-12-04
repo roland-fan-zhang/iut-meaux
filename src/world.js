@@ -226,7 +226,12 @@ export function buildWorld(site, extras) {
       return rule ? styleIndex(rule.facade) : mainStyle;
     };
     const extra = { aBid: index, aHeight: b.h, aU: 0, aBay: 1, aWall: 0, aStyle: 0 };
-    for (const poly of b.polys) {
+    // Murs voisins à rejoindre (passerelle) : contours extérieurs des bâtiments listés dans joinTo.
+    const joinRings = (cfg?.joinTo ?? []).flatMap(
+      (id) => site.buildings.find((other) => other.id === id)?.polys.map((poly) => poly[0]) ?? [],
+    );
+    for (const source of b.polys) {
+      const poly = joinRings.length ? [joinOutline(source[0], joinRings), ...source.slice(1)] : source;
       addBuilding(builder, poly, b.h, {
         bid: index,
         styleFor,
@@ -360,6 +365,19 @@ export function buildWorld(site, extras) {
   addLamps(group, extras.lamps ?? []);
 
   return { group, buildingMeshes, infos, entrances };
+}
+
+/**
+ * Raccorde un contour aux murs voisins : les sommets restés à moins de maxGap d'un mur (écart entre
+ * deux relevés IGN) sont posés dessus et enfoncés de overlap, pour ne laisser aucun jour.
+ */
+function joinOutline(ring, wallRings, maxGap = 1.5, overlap = 0.15) {
+  return ring.map((p) => {
+    const wall = nearestWall(wallRings, p);
+    if (!wall || wall.d < 0.01 || wall.d > maxGap) return p;
+    const k = (wall.d + overlap) / wall.d;
+    return [p[0] + (wall.point[0] - p[0]) * k, p[1] + (wall.point[1] - p[1]) * k];
+  });
 }
 
 /** Point le plus proche sur les murs (anneaux en sens trigo), avec la direction du mur. */

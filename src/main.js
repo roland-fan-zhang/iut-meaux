@@ -257,7 +257,9 @@ function select(info) {
   if (info) {
     const entry = CONTENU.batiments[info.id];
     ui.showLabel(info, entry?.nom);
-    panels.showBuilding(info, entry);
+    // Fiche seulement s'il y a quelque chose à raconter (la passerelle n'a que son nom).
+    if (entry?.description || entry?.points?.length) panels.showBuilding(info, entry);
+    else if (panels.kind === 'building') panels.close();
     panels.setActiveView(null);
   } else {
     ui.hideLabel();
