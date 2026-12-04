@@ -752,9 +752,12 @@ body.theme-clair .vignette {
 }
 
 /* Logo officiel blanc affiché en gris très foncé sur fond clair. */
+/* Logo officiel (forme inchangée) affiché dans le bleu de la charte UGE. */
 body.theme-clair .brand-logo {
-  filter: brightness(0);
-  opacity: 0.82;
+  object-position: -9999px 0;
+  background: var(--accent);
+  -webkit-mask: var(--logo-url) center / contain no-repeat;
+  mask: var(--logo-url) center / contain no-repeat;
 }
 
 body.theme-clair .brand-sep {

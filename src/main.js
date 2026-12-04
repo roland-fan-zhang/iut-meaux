@@ -21,6 +21,7 @@ import { createAttract } from './attract.js';
 const DEG = Math.PI / 180;
 const ui = createUI();
 document.getElementById('logo').src = logoUrl;
+document.documentElement.style.setProperty('--logo-url', `url("${logoUrl}")`); // logo officiel recoloré par masque
 document.body.classList.add(`theme-${CONFIG.theme}`);
 
 // --- Kiosque : pas de menu contextuel, pas de zoom du navigateur ----------------------
