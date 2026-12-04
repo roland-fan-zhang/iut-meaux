@@ -437,8 +437,18 @@ body {
   animation: qr-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
+/* En-tête sur une ligne : sigle puis « Fiche formation ». */
+.qr-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.9);
+}
+
+.qr-head .card-sigle {
+  font-size: calc(var(--u) * 1.25);
+}
+
 .qr-title {
-  max-width: calc(var(--u) * 30);
   margin: 0;
   font-size: calc(var(--u) * 1.9);
   font-weight: 600;
@@ -446,7 +456,7 @@ body {
 }
 
 .qr-code {
-  width: min(calc(var(--u) * 26), 52vh, 80vw);
+  width: min(calc(var(--u) * 30), 60vh, 80vw);
   aspect-ratio: 1;
 }
 
@@ -456,25 +466,33 @@ body {
   height: 100%;
 }
 
-.qr-hint {
-  max-width: calc(var(--u) * 28);
-  margin: 0;
-  font-size: calc(var(--u) * 1.1);
-  line-height: 1.4;
-  color: #5b6470;
-}
-
 .qr-close {
   position: absolute;
-  top: calc(var(--u) * 1);
-  right: calc(var(--u) * 1);
+  top: calc(var(--u) * 1.6);
+  right: calc(var(--u) * 1.6);
   width: calc(var(--u) * 3.4);
   height: calc(var(--u) * 3.4);
   border-radius: 50%;
   background: #eef0f3;
   color: #1d232b;
-  font-size: calc(var(--u) * 2);
-  line-height: 1;
+}
+
+/* Croix de fermeture : une icône centrée (le caractère × tombe trop bas selon la police). */
+.panel-close,
+.route-chip button,
+.qr-close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.x-icon {
+  width: 46%;
+  height: 46%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
 }
 
 @keyframes qr-fade {
@@ -679,7 +697,7 @@ body.is-attract .dock {
 
   /* QR code en grand : on profite de la largeur de l'écran. */
   .qr-code {
-    width: min(62vw, 46vh);
+    width: min(70vw, 50vh);
   }
 }
 

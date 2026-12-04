@@ -159,9 +159,10 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
     showQr(formation) {
       if (!formation?.lien) return;
       document.getElementById('qr-sigle').textContent = formation.sigle;
-      document.getElementById('qr-title').textContent = formation.intitule;
-      document.getElementById('qr-code').innerHTML = qrSvg(formation.lien);
-      document.getElementById('qr-hint').textContent = CONTENU.formations.consigneQr ?? '';
+      document.getElementById('qr-title').textContent = CONTENU.formations.titreQr ?? 'Fiche formation';
+      const code = document.getElementById('qr-code');
+      code.innerHTML = qrSvg(formation.lien);
+      code.setAttribute('aria-label', `QR code : fiche de la formation ${formation.intitule}`);
       qrOverlay.hidden = false;
     },
 
