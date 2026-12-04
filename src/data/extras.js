@@ -1,0 +1,230 @@
+// Éléments absents de la BD TOPO, relevés sur la photo aérienne de l'IGN (BD ORTHO®)
+// et sur des vues de rue publiques (Mapillary). À affiner avec les photos du site.
+// Coordonnées en mètres : x vers l'est, y vers le nord, même origine que site.json.
+
+export const EXTRAS = {
+  parkings: [
+    {
+      name: "Parking de l'IUT",
+      polygon: [[-40.5, 35], [-1, 35], [-1, 3], [-40.5, 3]],
+      // Rangées de places : côté ouvert sur l'allée (from → to), profondeur vers le fond de la place
+      // (+ vers le nord, − vers le sud), nombre de places.
+      rows: [
+        { from: [-37.5, 26.5], to: [-8, 26.5], depth: 5.5, count: 13 },
+        { from: [-39.3, 22], to: [-8, 22], depth: -5, count: 14 },
+        { from: [-39.3, 12], to: [-8, 12], depth: 5, count: 14 },
+      ],
+    },
+  ],
+
+  plazas: [
+    // Parvis entre le parking et le navire, qui passe sous la passerelle et rejoint l'allée au sud.
+    {
+      name: 'Parvis',
+      pedestrian: true, // zone piétonne : aucune voiture n'y circule
+      polygon: [
+        [-1, 35.5], [14.2, 35.5], [9.9, -15.6], [10.1, -23.3], [11.2, -41], [-2.3, -41], [-2.3, -32.5],
+        [-2.8, -25.7], [2.2, -25.4], [1.9, -19.4], [-10.5, -20.2], [-11, -9], [-1, -9],
+      ],
+    },
+    { name: 'Place de Valmy', polygon: [[-50, -41], [2, -41], [2, -62], [-50, -62]] },
+  ],
+
+  lawns: [{ name: 'Pelouse du parking', polygon: [[-18, 3], [-2, 3], [-2, -3], [-18, -3]] }],
+
+  // Arbres : [x, y, rayon de la couronne]
+  trees: [
+    // Bas du parking
+    [-30.2, 5.5, 3.0], [-21.7, 6.0, 2.8], [-11.3, 7.0, 3.8], [-1.8, 7.5, 4.0],
+    [-7.7, -4.2, 1.6], [-6.0, -9.8, 1.8],
+    // Cour de service à l'est du navire
+    [32.0, 18.0, 3.0], [31.8, 13.5, 2.4],
+    // Alignement au sud du bâtiment ouest
+    [-36, -41.8, 2.6], [-29, -41.8, 2.6], [-20.5, -41, 2.6], [-12.5, -41, 2.6], [-4.5, -40, 2.6],
+    // Allée entre la place et le navire
+    [4.2, -31, 2.4], [4.4, -38, 2.4], [4.6, -45.5, 2.4], [4.4, -51, 2.4], [4.2, -59, 2.4],
+    // Place de Valmy
+    [-44, -53.5, 2.5], [-36, -53.5, 2.5], [-28, -53.5, 2.5], [-20, -53.5, 2.5], [-12, -53.5, 2.5], [-4, -53.5, 2.5],
+    [-44, -62, 2.5], [-36, -62, 2.5], [-28, -62, 2.5], [-20, -62, 2.5], [-12, -62, 2.5], [-4, -62, 2.5],
+  ],
+
+  // Lampadaires : [x, y]. Ceux du parking sont hors des allées et des places :
+  // le long du grillage (derrière la rangée du haut) et sur la ligne entre les deux rangées dos à dos.
+  lamps: [
+    [-32.0, 33.6], [-20.5, 33.6], [-9.0, 33.6],
+    [-32.6, 17.0], [-21.4, 17.0], [-10.2, 17.0],
+    [6.5, 33.8], [7.8, 15],
+  ],
+
+  // Équipements techniques sur les toits : rectangle [x0, y0, x1, y1], base (hauteur du toit), hauteur.
+  roofBoxes: [
+    // Navire (toit à 15,0 m sous l'acrotère)
+    { rect: [17, 0, 20, 7], base: 15.0, height: 1.6 },
+    { rect: [16.8, -19, 20, -7], base: 15.0, height: 1.6 },
+    // Bâtiment ouest (toit à 15,6 m)
+    { rect: [-26, -25, -24.5, -15], base: 15.6, height: 1.3 },
+    { rect: [-19, -24.5, -12, -22.5], base: 15.6, height: 1.0 },
+    { rect: [-7, -24.5, -5.5, -23.5], base: 15.6, height: 1.0 },
+  ],
+
+  // Auvents : rectangle, hauteur, épaisseur, poteaux (aucun pour l'instant).
+  canopies: [],
+
+  // Entrées : point sur la façade (le mur IUT le plus proche est retrouvé automatiquement),
+  // largeur et hauteur des portes. Entrée principale :
+  // façade ouest du navire, juste au sud de la passerelle.
+  entrances: [{ name: 'Entrée principale', at: [10.4, -28.5], width: 4.0, height: 3.0 }],
+
+  // Grillage du parking : le long de la rue Jablinot (de l'entrée, au nord-ouest, jusqu'au parvis),
+  // puis clôture blanche à barreaudage le long du parvis.
+  fences: [{ line: [[-31.5, 35.0], [-1.2, 35.0], [-1.2, -8.5]], height: 1.2 }],
+
+  // Fenêtres relevées sur la photo de la façade nord du bâtiment en béton (vue depuis le parking).
+  // wall : extrémités du mur dans le sens du contour IGN ; chaque fenêtre = [u0, u1, y0, y1] en mètres,
+  // u mesuré le long du mur depuis son premier point, y depuis le sol.
+  facadeWindows: [
+    {
+      // Mur de l'enseigne (à côté de la passerelle) : colonne de fenêtres côté ouest, rez-de-chaussée vitré.
+      building: 'BATIMENT0000000336689157',
+      wall: [[1.9, -19.4], [-10.5, -20.2]],
+      windows: [
+        [9.7, 12.2, 11.7, 14.4],
+        [9.7, 12.2, 8.4, 11.3],
+        [9.7, 12.2, 1.8, 6.4],
+        [1.1, 6.6, 0.6, 2.8],
+      ],
+    },
+    {
+      // Volume central : deux bandeaux de quatre fenêtres en haut, bandeaux plus courts en bas.
+      building: 'BATIMENT0000000336689157',
+      wall: [[-11.0, -13.4], [-25.4, -14.4]],
+      windows: [
+        [0.6, 13.2, 12.5, 15.0],
+        [0.6, 13.2, 8.8, 11.3],
+        [7.4, 14.1, 5.0, 7.5],
+        [7.1, 14.1, 1.2, 3.1],
+      ],
+    },
+    {
+      // Volume ouest : deux fenêtres isolées au dernier étage, bandeaux en dessous, entrée vitrée au sol.
+      building: 'BATIMENT0000000336689157',
+      wall: [[-25.9, -7.4], [-41.1, -8.4]],
+      windows: [
+        [1.75, 5.0, 13.1, 15.4],
+        [9.6, 12.3, 13.0, 15.4],
+        [7.5, 14.5, 9.3, 11.25],
+        [4.25, 14.5, 5.9, 7.7],
+        [4.25, 6.25, 2.5, 4.2],
+        [7.0, 14.5, 0.1, 2.2],
+      ],
+    },
+  ],
+
+  // Arrière du bâtiment en béton (façade sud, côté place de Valmy), d'après photo : à chaque étage,
+  // une dalle en débord avec garde-corps devant le vitrage continu, et un toit en auvent.
+  balconies: [
+    {
+      building: 'BATIMENT0000000336689157',
+      wall: [[-39.3, -34.9], [-2.3, -32.5]], // façade sud, dans le sens du contour IGN
+      levels: [4.2, 8.0, 11.8], // planchers des étages (m)
+      depth: 1.2, // débord des dalles
+      railing: 1.0, // hauteur des garde-corps
+      roof: { depth: 1.6, thickness: 0.45 },
+    },
+  ],
+
+  // Enseigne au bout du parvis, sur le bâtiment en béton, à côté de la passerelle.
+  signs: [
+    {
+      // « DE » se place à gauche de la barre : les initiales I, U, T s'alignent juste après.
+      lines: ['INSTITUT', 'UNIVERSITAIRE', { before: 'DE', text: 'TECHNOLOGIE' }],
+      wall: [[1.9, -19.4], [-10.5, -20.2]], // mur du bâtiment, dans le sens du contour IGN
+      from: 0.8, // distance depuis le début du mur (côté passerelle)
+      width: 6.6,
+      bottom: 9.2,
+      height: 3.4,
+    },
+  ],
+
+  // Tronçons IGN qui sont en réalité des passages piétons :
+  // dessinés comme des allées dallées, sans marquage, et fermés aux voitures.
+  // name = partie du nom IGN ; near = [x, y] pour ne retenir que le tronçon qui passe près de ce point.
+  footways: [
+    { name: 'ALL BERCHENY' }, // le long du parvis, sous la passerelle, puis le long du navire
+    { name: "ALL DE L'ABBAYE" }, // derrière le navire, vers l'est
+    { name: 'ALL FRANCOISE DOLTO' }, // prolongement vers le sud
+    { name: 'PL DE VALMY', near: [-40, -39] }, // le long des arbres, au nord de la place de Valmy
+  ],
+
+  // --- Animation (phase 3) ------------------------------------------------------------
+
+  // Accès au parking : entrée et sortie au coin nord-ouest, sur la rue Jablinot.
+  // Les voitures descendent le long du bord ouest jusqu'à l'allée du haut ; l'allée du bas
+  // se rejoint par la liaison nord-sud côté est.
+  parkingAccess: {
+    entryX: -39.0, // couloir d'entrée, le long du bord ouest du parking
+    turnFromWest: [-37.6, 38.3], // virage à droite depuis la voie qui va vers l'est
+    turnFromEast: [-36.8, 39.8], // virage à gauche depuis la voie qui va vers l'ouest
+    gate: [-39.0, 33.0], // passage du portail
+    exit: [-37.4, 38.2], // sortie vers la rue (on tourne à droite, vers l'est)
+    aisles: [24.25, 9.75], // allée du haut, allée du bas
+    linkX: -4.6, // liaison entre les deux allées
+    lot: [-41, 2.5, -1, 35.2], // emprise du parking [x0, y0, x1, y1]
+  },
+
+  // Stationnement en long côté sud de la rue Jablinot.
+  streetParking: [{ from: [-32, 36.75], to: [-9.5, 38.2], count: 4 }],
+
+  // Voitures garées dans la cour de service (cap : 0 = vers l'est, 90 = vers le nord).
+  parkedCars: [
+    { at: [31, 30], heading: -90 },
+    { at: [34.5, 3], heading: 90 },
+  ],
+
+  // Parcours des piétons (dans un sens ou dans l'autre ; weight = fréquence).
+  pedestrianRoutes: [
+    {
+      name: 'Rue Jablinot (passage piéton) → entrée',
+      weight: 3,
+      points: [[-70, 41.5], [-30, 44.0], [-2, 45.4], [-1, 38.0], [3.5, 33.0], [4.6, 10], [5.0, -12], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
+    },
+    // Depuis le parking (grillagé côté rue et parvis), on rejoint le parvis par le sud, au bout de la clôture.
+    {
+      name: 'Parking (allée du haut) → entrée',
+      weight: 1,
+      points: [[-26, 24.3], [-6.5, 24.3], [-5.5, 16], [-6.0, 9.8], [-3.0, 5.0], [-3.0, -9.8], [0.0, -11.8], [5.0, -15.0], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
+    },
+    {
+      name: 'Parking (allée du bas) → entrée',
+      weight: 1,
+      points: [[-30, 9.8], [-6.0, 9.8], [-3.0, 5.0], [-3.0, -9.8], [0.0, -11.8], [5.0, -15.0], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
+    },
+    {
+      name: 'Place de Valmy → entrée',
+      weight: 3,
+      points: [[-45, -51], [-20, -46], [-3, -43.5], [4.2, -38], [7.8, -30.6], [9.3, -28.5]],
+    },
+    {
+      name: 'Rue Jablinot (est) → entrée',
+      weight: 2,
+      points: [[80, 46.2], [33, 39.6], [12, 37.6], [6, 35.8], [4.6, 30], [4.6, 10], [5.0, -12], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
+    },
+    {
+      name: 'Passants, trottoir nord de la rue Jablinot',
+      weight: 2,
+      reverseChance: 0.5,
+      points: [[-95, 38.3], [-40, 42.2], [-2, 44.9], [6, 47.9], [33, 50.4], [80, 57.0]],
+    },
+  ],
+
+  // Petits groupes immobiles qui discutent.
+  standingGroups: [
+    { at: [6.8, -31.2], count: 3, radius: 0.75 }, // devant l'entrée
+    { at: [5.2, 22.0], count: 2, radius: 0.5 }, // sur le parvis
+    { at: [-8, -44.5], count: 3, radius: 0.8 }, // place de Valmy
+  ],
+
+  // Passages piétons : centre, longueur des bandes, largeur de chaussée traversée (span)
+  // et rue concernée (nom IGN) ; l'orientation suit la rue.
+  crosswalks: [{ at: [-1, 42.5], length: 4, span: 6.5, street: 'JABLINOT' }],
+};

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0e11" />
+    <title>IUT de Meaux</title>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Vue 3D de l'IUT de Meaux"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="brand">
+      <img class="brand-logo" id="logo" alt="Université Gustave Eiffel" />
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-title">IUT de Meaux</span>
+    </header>
+
+    <div class="label" id="label" hidden>
+      <span class="label-tag" id="label-tag">IUT</span>
+      <span class="label-name" id="label-name"></span>
+      <span class="label-meta" id="label-meta"></span>
+    </div>
+
+    <div class="hint is-hidden" id="hint">
+      <span>Glissez pour tourner</span><span class="dot">·</span><span>Pincez pour zoomer</span><span class="dot">·</span><span>Touchez un bâtiment de l'IUT</span>
+    </div>
+
+    <div class="credits">Données : IGN – BD TOPO®, BD ORTHO®</div>
+
+    <div class="message" id="message" hidden></div>
+    <pre class="debug" id="debug" hidden></pre>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
