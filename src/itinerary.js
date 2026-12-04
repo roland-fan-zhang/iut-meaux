@@ -1,0 +1,211 @@
+import * as THREE from 'three';
+import { CONFIG } from './config.js';
+import { polyline } from './life/paths.js';
+
+// Itinéraires bleus, à la manière de la trajectoire prévue d'une voiture autonome :
+// un ruban qui se dessine depuis le point de départ, parcouru de chevrons jusqu'à l'entrée.
+
+const VERTEX = /* glsl */ `
+attribute float aU;
+attribute float aSide;
+varying float vU;
+varying float vSide;
+void main() {
+  vU = aU;
+  vSide = aSide;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+const FRAGMENT = /* glsl */ `
+uniform float uTime;
+uniform float uDraw;
+uniform float uLength;
+uniform float uOpacity;
+uniform vec3 uColor;
+uniform float uDim;
+varying float vU;
+varying float vSide;
+void main() {
+  float front = uDraw * uLength;
+  if (vU > front) discard;
+  float side = abs(vSide);
+  float edge = 1.0 - smoothstep(0.7, 1.0, side);
+  // Chevrons qui avancent vers l'entrée.
+  float phase = fract((vU - uTime * 3.5) / 3.2 - side * 0.18);
+  float chevron = smoothstep(0.0, 0.06, phase) * (1.0 - smoothstep(0.28, 0.36, phase));
+  // Tête lumineuse pendant que le tracé se dessine.
+  float head = (1.0 - smoothstep(0.0, 6.0, front - vU)) * step(uDraw, 0.999);
+  float alpha = edge * (0.55 + 0.4 * chevron + 0.4 * head) * uOpacity * uDim;
+  gl_FragColor = vec4(uColor * (1.0 + 0.35 * chevron + 0.5 * head), alpha);
+}
+`;
+
+export function createItineraries(scene, extras, entrance) {
+  const routes = (extras.pedestrianRoutes ?? [])
+    .filter((r) => r.itinerary)
+    .map((r) => ({ id: r.itinerary, label: r.itinerary, points: r.points, pl: polyline(r.points) }));
+
+  const uniforms = {
+    uTime: { value: 0 },
+    uDraw: { value: 0 },
+    uLength: { value: 1 },
+    uOpacity: { value: 0 },
+    uColor: { value: new THREE.Color(CONFIG.colors.accent) },
+  };
+  const makeMaterial = (dim, depthFunc) =>
+    new THREE.ShaderMaterial({
+      vertexShader: VERTEX,
+      fragmentShader: FRAGMENT,
+      uniforms: { ...uniforms, uDim: { value: dim } }, // mêmes valeurs animées pour les deux passes
+      transparent: true,
+      depthWrite: false,
+      depthFunc,
+      side: THREE.DoubleSide, // le ruban se voit quel que soit le sens de ses triangles
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+  // Le tracé, puis en transparence ce qu'il en reste de caché (sous la passerelle, derrière un arbre).
+  const materials = [makeMaterial(1, THREE.LessEqualDepth), makeMaterial(0.3, THREE.GreaterDepth)];
+
+  const group = new THREE.Group();
+  group.name = 'itinéraire';
+  scene.add(group);
+
+  // Anneau qui pulse devant la porte d'arrivée.
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(1.1, 1.55, 48).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: CONFIG.colors.accent, transparent: true, depthWrite: false, opacity: 0 }),
+  );
+  if (entrance) {
+    const [e, n] = entrance.point;
+    const [oe, on] = entrance.normal;
+    ring.position.set(e + oe * 1.8, 0.1, -(n + on * 1.8));
+  }
+  ring.visible = false;
+  group.add(ring);
+
+  let mesh = null;
+  let current = null;
+  let fadeOut = false;
+  let marker = false; // repère de l'entrée : anneau qui pulse + étiquette
+  let markerAlpha = 0;
+
+  function buildMesh(route) {
+    const pts = route.points;
+    const { cum } = route.pl;
+    const half = 1.0;
+    const position = [], u = [], side = [];
+    const offsetAt = (i) => {
+      const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, pts.length - 1)];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const len = Math.hypot(dx, dy) || 1;
+      return [dy / len, -dx / len]; // à droite du sens de marche
+    };
+    const vertex = (i, s) => {
+      const [re, rn] = offsetAt(i);
+      position.push(pts[i][0] + re * half * s, 0.12, -(pts[i][1] + rn * half * s));
+      u.push(cum[i]);
+      side.push(s);
+    };
+    for (let i = 0; i < pts.length - 1; i++) {
+      vertex(i, -1); vertex(i + 1, -1); vertex(i + 1, 1);
+      vertex(i, -1); vertex(i + 1, 1); vertex(i, 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+    g.setAttribute('aU', new THREE.Float32BufferAttribute(u, 1));
+    g.setAttribute('aSide', new THREE.Float32BufferAttribute(side, 1));
+    const ribbon = new THREE.Group();
+    for (const material of materials) {
+      const m = new THREE.Mesh(g, material);
+      m.renderOrder = 2;
+      m.frustumCulled = false;
+      ribbon.add(m);
+    }
+    return ribbon;
+  }
+
+  return {
+    routes,
+    get current() {
+      return current;
+    },
+
+    /** Affiche un itinéraire ; renvoie une vue qui le cadre (centre et taille). */
+    show(id) {
+      const route = routes.find((r) => r.id === id);
+      if (!route) return null;
+      if (mesh) {
+        group.remove(mesh);
+        mesh.children[0].geometry.dispose();
+      }
+      mesh = buildMesh(route);
+      group.add(mesh);
+      current = route;
+      fadeOut = false;
+      uniforms.uDraw.value = 0;
+      uniforms.uOpacity.value = 1;
+      uniforms.uLength.value = route.pl.length;
+      marker = true;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const [e, n] of route.points) {
+        x0 = Math.min(x0, e); x1 = Math.max(x1, e); y0 = Math.min(y0, n); y1 = Math.max(y1, n);
+      }
+      return {
+        center: [(x0 + x1) / 2, (y0 + y1) / 2],
+        size: Math.max(x1 - x0, y1 - y0),
+        minutes: Math.max(1, Math.round(route.pl.length / 1.3 / 60)),
+        length: route.pl.length,
+      };
+    },
+
+    /** Efface l'itinéraire et le repère de l'entrée. */
+    hide() {
+      if (current) fadeOut = true;
+      marker = false;
+    },
+
+    /** Repère seul de l'entrée (vue « Entrée »), sans itinéraire. */
+    showEntrance() {
+      if (current) fadeOut = true;
+      marker = Boolean(entrance);
+    },
+
+    /** L'étiquette « Entrée principale » doit-elle être affichée ? */
+    get markerVisible() {
+      return marker;
+    },
+
+    update(dt) {
+      uniforms.uTime.value += dt;
+      markerAlpha = THREE.MathUtils.clamp(markerAlpha + (marker ? dt : -dt) * 2.5, 0, 1);
+      ring.visible = markerAlpha > 0;
+      if (ring.visible) {
+        // Pendant le tracé d'un itinéraire, l'anneau attend que le ruban arrive à la porte.
+        const ready = !current || fadeOut || uniforms.uDraw.value >= 1;
+        const pulse = (uniforms.uTime.value * 0.8) % 1;
+        ring.scale.setScalar(1 + pulse * 0.9);
+        ring.material.opacity = ready ? (1 - pulse) * 0.85 * markerAlpha : 0;
+      }
+      if (!current) return;
+      uniforms.uDraw.value = Math.min(1, uniforms.uDraw.value + dt / 1.8);
+      if (fadeOut) {
+        uniforms.uOpacity.value = Math.max(0, uniforms.uOpacity.value - dt * 2.5);
+        if (uniforms.uOpacity.value <= 0) {
+          group.remove(mesh);
+          mesh.children[0].geometry.dispose();
+          mesh = null;
+          current = null;
+        }
+      }
+    },
+
+    /** Point 3D au-dessus de l'entrée, pour placer l'étiquette « Entrée principale ». */
+    entranceAnchor() {
+      if (!entrance) return null;
+      const [e, n] = entrance.point;
+      return new THREE.Vector3(e, 3.6, -n);
+    },
+  };
+}

@@ -7,9 +7,13 @@ import { CONFIG } from './config.js';
 import { siteUniforms } from './shading.js';
 import { buildWorld } from './world.js';
 import { createRenderer, createLights, Pipeline, TIERS } from './render.js';
-import { createCameraRig } from './controls.js';
+import { createCameraRig, viewFromConfig } from './controls.js';
 import { createUI } from './ui.js';
 import { createLife } from './life/index.js';
+import { CONTENU } from './data/contenu.js';
+import { createPanels } from './panels.js';
+import { createItineraries } from './itinerary.js';
+import { createAttract } from './attract.js';
 
 const DEG = Math.PI / 180;
 const ui = createUI();
@@ -57,8 +61,128 @@ if (params.has('debug')) ui.toggleDebug(true);
 
 const rig = createCameraRig(camera, canvas);
 
+// --- Vues prédéfinies, itinéraires, panneaux, mode veille (phase 4) -----------------------------
+const views = Object.fromEntries(CONFIG.views.map((v) => [v.id, v.target ? viewFromConfig(v) : rig.home]));
+const itineraries = createItineraries(scene, EXTRAS, world.entrances[0]);
+const panels = createPanels({
+  onView: (id) => goToView(id),
+  onItinerary: (id) => showItinerary(id),
+  onItineraryClose: () => clearItinerary(),
+  onPanelClose: () => select(null),
+});
+panels.setRoutes(itineraries.routes);
+
+function goToView(id) {
+  clearItinerary();
+  if (id === 'entree') itineraries.showEntrance();
+  select(null);
+  panels.close();
+  panels.setActiveView(id);
+  rig.flyTo(views[id], 1.8);
+}
+
+function showItinerary(id, { fromAttract = false } = {}) {
+  const frame = itineraries.show(id);
+  if (!frame) return;
+  if (!fromAttract) {
+    panels.close();
+    select(null);
+  }
+  panels.setActiveView(null);
+  panels.showRouteChip(itineraries.current.label, frame.minutes);
+  // Cadrage : tout le trajet et l'entrée (avec son étiquette), vus de haut depuis le sud-ouest :
+  // l'entrée donne à l'ouest, sous la passerelle, c'est de ce côté qu'on la voit le mieux.
+  const points = visiblePart(itineraries.current.points);
+  const anchor = itineraries.entranceAnchor();
+  if (anchor) points.push(anchor.setY(anchor.y + 4));
+  rig.flyTo(frameOnScreen(points, 22 * DEG, -35 * DEG), 2.0);
+}
+
+// Le début des trajets qui viennent de loin se perd dans le fondu : on ne cadre que la partie nette.
+function visiblePart(route, radius = CONFIG.fade.start + 25) {
+  const points = [];
+  for (let i = 0; i < route.length - 1; i++) {
+    const [ae, an] = route[i];
+    const [be, bn] = route[i + 1];
+    const steps = Math.max(1, Math.ceil(Math.hypot(be - ae, bn - an) / 2));
+    for (let s = 0; s <= steps; s++) {
+      const e = ae + ((be - ae) * s) / steps;
+      const n = an + ((bn - an) * s) / steps;
+      if (Math.hypot(e, n) <= radius) points.push(new THREE.Vector3(e, 0, -n));
+    }
+  }
+  return points;
+}
+
+// Zone de l'écran laissée libre par l'interface (coordonnées normalisées −1…1) :
+// en haut le logo et le bandeau de l'itinéraire, en bas le dock et les consignes.
+const FREE_AREA = { x0: -0.84, x1: 0.84, y0: -0.56, y1: 0.62 };
+const fitCamera = camera.clone();
+
+/** Vue (cible + distance) qui fait tenir tous les points dans la zone libre, pour un angle donné. */
+function frameOnScreen(points, phi, theta) {
+  fitCamera.copy(camera);
+  const target = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3()).setY(0);
+  const offset = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const ahead = new THREE.Vector3();
+  const p = new THREE.Vector3();
+  const tanV = Math.tan((fitCamera.fov * DEG) / 2);
+  const tanH = tanV * fitCamera.aspect;
+  let radius = 120;
+  for (let k = 0; k < 10; k++) {
+    offset.setFromSphericalCoords(radius, phi, theta);
+    fitCamera.position.copy(target).add(offset);
+    fitCamera.lookAt(target);
+    fitCamera.updateMatrixWorld();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const q of points) {
+      p.copy(q).project(fitCamera);
+      x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x);
+      y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+    }
+    // Recentre : un écart à l'écran devient un déplacement de la cible au sol.
+    const dx = (x0 + x1 - FREE_AREA.x0 - FREE_AREA.x1) / 2;
+    const dy = (y0 + y1 - FREE_AREA.y0 - FREE_AREA.y1) / 2;
+    right.setFromMatrixColumn(fitCamera.matrixWorld, 0).setY(0).normalize();
+    ahead.set(-offset.x, 0, -offset.z).normalize();
+    target.addScaledVector(right, dx * radius * tanH);
+    target.addScaledVector(ahead, (dy * radius * tanV) / Math.max(Math.cos(phi), 0.2));
+    // Rapproche ou éloigne pour remplir la zone libre (la taille à l'écran varie comme 1/distance).
+    const fill = Math.max((x1 - x0) / (FREE_AREA.x1 - FREE_AREA.x0), (y1 - y0) / (FREE_AREA.y1 - FREE_AREA.y0));
+    radius = THREE.MathUtils.clamp(radius * fill, 70, CONFIG.camera.maxDistance);
+  }
+  return { target, radius, phi, theta };
+}
+
+function clearItinerary() {
+  itineraries.hide();
+  panels.hideRouteChip();
+}
+
+const attract = createAttract({
+  rig,
+  views,
+  routes: itineraries.routes,
+  showItinerary,
+  hideItinerary: clearItinerary,
+  showEntrance: () => itineraries.showEntrance(),
+  replayIntro: () => startIntro(),
+  onEnter: () => {
+    select(null);
+    panels.close();
+    panels.setActiveView(null);
+    ui.hideHint();
+    panels.showAttract();
+  },
+  onExit: () => {
+    panels.hideAttract();
+    clearItinerary();
+  },
+});
+
 // Accès depuis la console pendant le développement uniquement.
-if (import.meta.env.DEV) window.__iut = { THREE, renderer, scene, camera, rig, pipeline, siteUniforms, world, life, intro: () => intro };
+if (import.meta.env.DEV) window.__iut = { THREE, renderer, scene, camera, rig, pipeline, siteUniforms, world, life, itineraries, attract, panels, intro: () => intro };
 
 // --- Apparition par balayage --------------------------------------------------------------
 const intro = { t: 0, active: false };
@@ -121,8 +245,23 @@ function pick(x, y) {
 function select(info) {
   selected = info;
   siteUniforms.uSelected.value = info ? info.index : -1;
-  if (info) ui.showLabel(info);
-  else ui.hideLabel();
+  if (info) {
+    const entry = CONTENU.batiments[info.id];
+    ui.showLabel(info, entry?.nom);
+    panels.showBuilding(info, entry);
+    panels.setActiveView(null);
+  } else {
+    ui.hideLabel();
+    if (panels.kind === 'building') panels.close();
+  }
+}
+
+function updateEntranceLabel() {
+  const anchor = itineraries.markerVisible ? itineraries.entranceAnchor() : null;
+  if (!anchor) return panels.placeEntranceLabel(0, 0, false);
+  anchor.project(camera);
+  const visible = anchor.z < 1 && Math.abs(anchor.x) < 1.05 && Math.abs(anchor.y) < 1.05;
+  panels.placeEntranceLabel(((anchor.x + 1) / 2) * window.innerWidth, ((1 - anchor.y) / 2) * window.innerHeight, visible, Boolean(itineraries.current));
 }
 
 function updateLabel() {
@@ -141,7 +280,11 @@ let lastActivity = performance.now();
 function onActivity() {
   lastActivity = performance.now();
   ui.hideHint();
+  attract.exit();
 }
+
+// Tout contact (scène ou boutons) compte comme une activité et réveille l'écran.
+window.addEventListener('pointerdown', onActivity, { capture: true });
 
 canvas.addEventListener('pointerdown', (e) => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 });
@@ -164,6 +307,8 @@ function onPointerEnd(e) {
   if (lastTap && now - lastTap.t < 340 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60) {
     lastTap = null;
     select(null);
+    clearItinerary();
+    panels.setActiveView('ensemble');
     rig.goHome();
     return;
   }
@@ -177,8 +322,11 @@ canvas.addEventListener('wheel', onActivity, { passive: true });
 
 // --- Clavier (réglages, tests) ------------------------------------------------------------------
 window.addEventListener('keydown', (e) => {
+  onActivity();
   switch (e.key.toLowerCase()) {
-    case 'r': select(null); rig.goHome(); break;
+    case 'r': goToView('ensemble'); break;
+    case 'escape': select(null); panels.close(); clearItinerary(); break;
+    case 'v': lastActivity = -Infinity; break; // passer tout de suite en mode veille (test)
     case 'i': startIntro(); break;
     case 'f': toggleFullscreen(); break;
     case 'd': ui.toggleDebug(); break;
@@ -227,12 +375,17 @@ renderer.setAnimationLoop((now) => {
   renderer.info.reset();
   updateIntro(dt);
   life.update(dt, now / 1000);
+  itineraries.update(dt);
+  attract.update(dt);
   rig.update(dt);
   updateLabel();
+  updateEntranceLabel();
   pipeline.render();
   trackPerformance(frameMs);
 
-  if (!intro.active && now - lastActivity > CONFIG.idleHintSeconds * 1000) ui.showHint();
+  const idle = now - lastActivity;
+  if (!intro.active && !attract.active && idle > CONFIG.idleHintSeconds * 1000) ui.showHint();
+  if (!intro.active && !attract.active && idle > CONFIG.attract.idleSeconds * 1000) attract.enter();
 
   fpsFrames++;
   debugTimer += dt;

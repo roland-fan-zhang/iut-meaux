@@ -1,0 +1,179 @@
+import { CONFIG } from './config.js';
+import { CONTENU } from './data/contenu.js';
+
+// Interface tactile de la phase 4 : barre de vues, fiches, formations, itinéraires, mode veille.
+
+const ICONS = {
+  ensemble: '<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  porte: '<path d="M6 21V4h12v17"/><path d="M3 21h18"/><circle cx="14.5" cy="12.5" r="1"/>',
+  parvis: '<circle cx="12" cy="4.5" r="1.8"/><path d="M12 7v6l-3 7M12 13l3 7M8 10h8"/>',
+  parking: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 17V7h3.5a3 3 0 0 1 0 6H10"/>',
+  plan: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+  formations: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>',
+  itineraires: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
+};
+
+const icon = (name) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] ?? ''}</svg>`;
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClose }) {
+  const dockViews = document.getElementById('dock-views');
+  const panel = document.getElementById('panel');
+  const body = document.getElementById('panel-body');
+  const chip = document.getElementById('route-chip');
+  const chipText = document.getElementById('route-chip-text');
+  const attract = document.getElementById('attract');
+  const entranceLabel = document.getElementById('entrance-label');
+  const entranceTag = entranceLabel.querySelector('.label-tag');
+  let kind = null; // contenu affiché dans le panneau : 'building', 'formations', 'itineraires'
+  let routes = [];
+
+  attract.querySelector('span').textContent = CONTENU.veille.message;
+
+  for (const v of CONFIG.views) {
+    const b = document.createElement('button');
+    b.className = 'dock-btn';
+    b.dataset.view = v.id;
+    b.innerHTML = `${icon(v.icon)}<span>${esc(v.label)}</span>`;
+    b.addEventListener('click', () => onView(v.id));
+    dockViews.append(b);
+  }
+  document.querySelector('[data-open="formations"]').innerHTML = `${icon('formations')}<span>Formations</span>`;
+  document.querySelector('[data-open="itineraires"]').innerHTML = `${icon('itineraires')}<span>Itinéraires</span>`;
+  document.querySelector('[data-open="formations"]').addEventListener('click', () => api.toggle('formations'));
+  document.querySelector('[data-open="itineraires"]').addEventListener('click', () => api.toggle('itineraires'));
+  document.getElementById('panel-close').addEventListener('click', () => {
+    api.close();
+    onPanelClose?.();
+  });
+  document.getElementById('route-chip-close').addEventListener('click', () => onItineraryClose());
+
+  // Boutons à l'intérieur du panneau (délégation).
+  body.addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.action) api.toggle(t.dataset.action, true);
+    if (t.dataset.route) onItinerary(t.dataset.route);
+  });
+
+  function open(newKind, html) {
+    kind = newKind;
+    body.innerHTML = html;
+    body.scrollTop = 0;
+    panel.hidden = false;
+    panel.dataset.kind = newKind;
+    for (const b of document.querySelectorAll('[data-open]')) b.classList.toggle('is-active', b.dataset.open === newKind);
+  }
+
+  const api = {
+    get kind() {
+      return panel.hidden ? null : kind;
+    },
+
+    setRoutes(list) {
+      routes = list;
+    },
+
+    showBuilding(info, entry) {
+      const c = entry ?? { nom: `Bâtiment ${info.num}`, description: '', points: [] };
+      const height = info.h.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+      open(
+        'building',
+        `<p class="panel-kicker">IUT de Meaux</p>
+         <h2>${esc(c.nom)}</h2>
+         ${c.description ? `<p class="panel-desc">${esc(c.description)}</p>` : ''}
+         ${c.points?.length ? `<ul class="panel-points">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+         <p class="panel-meta">Hauteur : ${height} m</p>
+         <div class="panel-actions">
+           <button class="panel-btn is-primary" data-action="itineraires">${icon('itineraires')}<span>Venir jusqu'à l'entrée</span></button>
+           <button class="panel-btn" data-action="formations">${icon('formations')}<span>Les formations</span></button>
+         </div>`,
+      );
+    },
+
+    showFormations() {
+      const f = CONTENU.formations;
+      open(
+        'formations',
+        `<p class="panel-kicker">IUT de Meaux</p>
+         <h2>${esc(f.titre)}</h2>
+         <p class="panel-desc">${esc(f.intro)}</p>
+         <div class="cards">${f.liste
+           .map(
+             (x) => `<article class="card">
+               <span class="card-sigle">${esc(x.sigle)}</span>
+               <h3>${esc(x.intitule)}</h3>
+               <p>${esc(x.resume)}</p>
+               ${x.parcours?.length ? `<p class="card-parcours">Parcours : ${x.parcours.map(esc).join(' · ')}</p>` : ''}
+             </article>`,
+           )
+           .join('')}</div>
+         <p class="panel-foot">${esc(f.pied)}</p>`,
+      );
+    },
+
+    showItineraries() {
+      const t = CONTENU.itineraires;
+      open(
+        'itineraires',
+        `<p class="panel-kicker">Itinéraires</p>
+         <h2>${esc(t.titre)}</h2>
+         <p class="panel-desc">${esc(t.intro)}</p>
+         <div class="route-list">${routes
+           .map(
+             (r) => `<button class="route-btn" data-route="${esc(r.id)}">
+               ${icon('itineraires')}<span class="route-name">${esc(r.label)}</span>
+               <span class="route-time">≈ ${Math.max(1, Math.round(r.pl.length / 1.3 / 60))} min</span>
+             </button>`,
+           )
+           .join('')}</div>`,
+      );
+    },
+
+    toggle(which, force = false) {
+      if (!force && api.kind === which) return api.close();
+      if (which === 'formations') api.showFormations();
+      if (which === 'itineraires') api.showItineraries();
+    },
+
+    close() {
+      panel.hidden = true;
+      kind = null;
+      for (const b of document.querySelectorAll('[data-open]')) b.classList.remove('is-active');
+    },
+
+    setActiveView(id) {
+      for (const b of dockViews.children) b.classList.toggle('is-active', b.dataset.view === id);
+    },
+
+    showRouteChip(label, minutes) {
+      chipText.textContent = `${label} · environ ${minutes} min à pied`;
+      chip.hidden = false;
+    },
+
+    hideRouteChip() {
+      chip.hidden = true;
+    },
+
+    /** withTag : pastille « Arrivée » quand un itinéraire mène à l'entrée. */
+    placeEntranceLabel(x, y, visible, withTag = true) {
+      entranceLabel.hidden = !visible;
+      if (!visible) return;
+      entranceTag.hidden = !withTag;
+      entranceLabel.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    },
+
+    showAttract() {
+      attract.hidden = false;
+      document.body.classList.add('is-attract');
+    },
+
+    hideAttract() {
+      attract.hidden = true;
+      document.body.classList.remove('is-attract');
+    },
+  };
+  return api;
+}

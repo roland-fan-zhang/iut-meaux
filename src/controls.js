@@ -73,7 +73,7 @@ export function createCameraRig(camera, element) {
 
   function update(dt) {
     if (!animation) {
-      controls.update();
+      controls.update(dt); // dt : rotation automatique (mode veille) à vitesse constante quel que soit l'écran
       return;
     }
     animation.t = Math.min(1, animation.t + dt / animation.duration);

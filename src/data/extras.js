@@ -183,8 +183,10 @@ export const EXTRAS = {
 
   // Parcours des piétons (dans un sens ou dans l'autre ; weight = fréquence).
   pedestrianRoutes: [
+    // `itinerary` : le parcours est proposé comme itinéraire bleu jusqu'à l'entrée (phase 4).
     {
       name: 'Rue Jablinot (passage piéton) → entrée',
+      itinerary: 'Depuis la rue Jablinot',
       weight: 3,
       points: [[-70, 41.5], [-30, 44.0], [-2, 45.4], [-1, 38.0], [3.5, 33.0], [4.6, 10], [5.0, -12], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
     },
@@ -196,16 +198,19 @@ export const EXTRAS = {
     },
     {
       name: 'Parking (allée du bas) → entrée',
+      itinerary: 'Depuis le parking',
       weight: 1,
       points: [[-30, 9.8], [-6.0, 9.8], [-3.0, 5.0], [-3.0, -9.8], [0.0, -11.8], [5.0, -15.0], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
     },
     {
       name: 'Place de Valmy → entrée',
+      itinerary: 'Depuis la place de Valmy',
       weight: 3,
       points: [[-45, -51], [-20, -46], [-3, -43.5], [4.2, -38], [7.8, -30.6], [9.3, -28.5]],
     },
     {
       name: 'Rue Jablinot (est) → entrée',
+      itinerary: 'Depuis la rue Jablinot, côté est',
       weight: 2,
       points: [[80, 46.2], [33, 39.6], [12, 37.6], [6, 35.8], [4.6, 30], [4.6, 10], [5.0, -12], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
     },

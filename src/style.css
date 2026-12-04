@@ -133,11 +133,11 @@ body {
   color: var(--muted);
 }
 
-/* --- Aide en bas de l'écran (zone accessible à la main) --- */
+/* --- Aide en bas de l'écran (zone accessible à la main), au-dessus de la barre de boutons --- */
 .hint {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--u) * 3);
+  bottom: calc(var(--u) * 9.2);
   transform: translateX(-50%);
   display: flex;
   gap: 0.7em;
@@ -159,11 +159,387 @@ body {
   opacity: 0.5;
 }
 
-/* --- Mention des sources (discrète, en bas à droite) --- */
+/* --- Barre de boutons : vues prédéfinies, formations, itinéraires --- */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--u) * 2);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.6);
+  padding: calc(var(--u) * 0.55);
+  border-radius: calc(var(--u) * 1.6);
+  background: var(--panel);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+  z-index: 5;
+  transition: opacity 0.6s ease;
+}
+
+.dock-group {
+  display: flex;
+  gap: calc(var(--u) * 0.4);
+}
+
+.dock-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: calc(var(--u) * 0.5) calc(var(--u) * 0.3);
+  background: currentColor;
+  opacity: 0.15;
+}
+
+.dock-btn,
+.panel-btn,
+.route-btn {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 0.25);
+  min-width: calc(var(--u) * 6.4);
+  height: calc(var(--u) * 4.6);
+  padding: 0 calc(var(--u) * 0.7);
+  border-radius: calc(var(--u) * 1.1);
+  background: transparent;
+  font-size: calc(var(--u) * 0.85);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.dock-btn svg {
+  width: calc(var(--u) * 1.7);
+  height: calc(var(--u) * 1.7);
+}
+
+.dock-btn:active {
+  transform: scale(0.96);
+}
+
+.dock-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* --- Panneau d'information (à droite en paysage, en bas en portrait) --- */
+.panel {
+  position: fixed;
+  top: calc(var(--u) * 8);
+  right: calc(var(--u) * 2);
+  bottom: calc(var(--u) * 9.4);
+  width: calc(var(--u) * 30);
+  display: flex;
+  flex-direction: column;
+  border-radius: calc(var(--u) * 1.6);
+  background: var(--panel);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+  z-index: 6;
+  animation: panel-in 0.35s ease;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--u) * 2));
+  }
+}
+
+.panel-close {
+  position: absolute;
+  top: calc(var(--u) * 0.9);
+  right: calc(var(--u) * 0.9);
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 3);
+  border: 0;
+  border-radius: 50%;
+  background: rgba(127, 127, 127, 0.14);
+  color: inherit;
+  font-size: calc(var(--u) * 1.9);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.panel-body {
+  overflow-y: auto;
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 2.2) calc(var(--u) * 2);
+  touch-action: pan-y;
+}
+
+.panel-kicker {
+  margin: 0 0 calc(var(--u) * 0.4);
+  color: var(--accent);
+  font-size: calc(var(--u) * 0.9);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel h2 {
+  margin: 0 calc(var(--u) * 3) calc(var(--u) * 0.8) 0;
+  font-size: calc(var(--u) * 2.1);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.panel-desc {
+  margin: 0 0 calc(var(--u) * 1.2);
+  font-size: calc(var(--u) * 1.15);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.panel-points {
+  margin: 0 0 calc(var(--u) * 1.2);
+  padding-left: calc(var(--u) * 1.3);
+  font-size: calc(var(--u) * 1.1);
+  line-height: 1.5;
+}
+
+.panel-points li::marker {
+  color: var(--accent);
+}
+
+.panel-meta,
+.panel-foot {
+  margin: 0 0 calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 0.95);
+  color: var(--muted);
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.7);
+}
+
+.panel-btn {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
+  min-height: calc(var(--u) * 3.6);
+  padding: 0 calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 1);
+  background: rgba(127, 127, 127, 0.14);
+  font-size: calc(var(--u) * 1.1);
+  font-weight: 600;
+  text-align: left;
+}
+
+.panel-btn.is-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.panel-btn svg,
+.route-btn svg {
+  flex: none;
+  width: calc(var(--u) * 1.6);
+  height: calc(var(--u) * 1.6);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.9);
+  margin-bottom: calc(var(--u) * 1.2);
+}
+
+.card {
+  padding: calc(var(--u) * 1.1) calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 1);
+  background: rgba(127, 127, 127, 0.1);
+}
+
+.card-sigle {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  border-radius: 0.5em;
+  background: var(--accent);
+  color: #fff;
+  font-size: calc(var(--u) * 0.85);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.card h3 {
+  margin: calc(var(--u) * 0.5) 0 calc(var(--u) * 0.3);
+  font-size: calc(var(--u) * 1.25);
+  font-weight: 600;
+}
+
+.card p {
+  margin: 0;
+  font-size: calc(var(--u) * 1);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.card .card-parcours {
+  margin-top: calc(var(--u) * 0.4);
+  color: inherit;
+}
+
+.route-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.7);
+}
+
+.route-btn {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.9);
+  min-height: calc(var(--u) * 3.8);
+  padding: 0 calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 1);
+  background: rgba(127, 127, 127, 0.12);
+  font-size: calc(var(--u) * 1.1);
+  font-weight: 600;
+  text-align: left;
+}
+
+.route-btn svg {
+  color: var(--accent);
+}
+
+.route-name {
+  flex: 1;
+}
+
+.route-time {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+/* --- Itinéraire en cours (en haut au centre) --- */
+.route-chip {
+  position: fixed;
+  top: calc(var(--u) * 2.2);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 0.5) calc(var(--u) * 0.5) calc(var(--u) * 1.2);
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+  font-size: calc(var(--u) * 1.1);
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.route-chip[hidden] {
+  display: none;
+}
+
+.route-dot {
+  width: calc(var(--u) * 0.8);
+  height: calc(var(--u) * 0.8);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 calc(var(--u) * 0.3) rgba(47, 125, 246, 0.25);
+}
+
+.route-chip button {
+  width: calc(var(--u) * 2.6);
+  height: calc(var(--u) * 2.6);
+  border: 0;
+  border-radius: 50%;
+  background: rgba(127, 127, 127, 0.16);
+  color: inherit;
+  font-size: calc(var(--u) * 1.5);
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* --- Mode veille --- */
+.attract {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--u) * 9.4);
+  transform: translateX(-50%);
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 2);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: calc(var(--u) * 1.6);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 7;
+  animation: attract-pulse 2.4s ease-in-out infinite;
+}
+
+.attract[hidden] {
+  display: none;
+}
+
+@keyframes attract-pulse {
+  50% {
+    transform: translateX(-50%) scale(1.05);
+    box-shadow: 0 0 0 calc(var(--u) * 0.9) rgba(47, 125, 246, 0.18);
+  }
+}
+
+body.is-attract .hint {
+  opacity: 0;
+}
+
+body.is-attract .dock {
+  opacity: 0.55;
+}
+
+/* --- Écran en portrait : panneau en bas, au-dessus de la barre --- */
+@media (orientation: portrait) {
+  :root {
+    --u: min(1.6vw, 1.1vh);
+  }
+
+  .panel {
+    top: auto;
+    left: calc(var(--u) * 2);
+    right: calc(var(--u) * 2);
+    width: auto;
+    max-height: 48vh;
+  }
+
+  .dock {
+    max-width: calc(100vw - var(--u) * 2);
+    overflow-x: auto;
+  }
+
+  .dock-btn {
+    min-width: calc(var(--u) * 5.2);
+  }
+
+  /* Écran étroit : le bandeau de l'itinéraire passe sous le logo. */
+  .route-chip {
+    top: calc(var(--u) * 7.6);
+  }
+}
+
+/* --- Mention des sources (discrète, en haut à droite) --- */
 .credits {
   position: fixed;
   right: calc(var(--u) * 1.2);
-  bottom: calc(var(--u) * 0.8);
+  top: calc(var(--u) * 0.8);
   font-size: calc(var(--u) * 0.7);
   color: var(--muted);
   opacity: 0.7;

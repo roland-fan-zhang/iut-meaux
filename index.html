@@ -26,6 +26,32 @@
       <span>Glissez pour tourner</span><span class="dot">·</span><span>Pincez pour zoomer</span><span class="dot">·</span><span>Touchez un bâtiment de l'IUT</span>
     </div>
 
+    <div class="label label-entrance" id="entrance-label" hidden>
+      <span class="label-tag">Arrivée</span><span class="label-name">Entrée principale</span>
+    </div>
+
+    <div class="route-chip" id="route-chip" hidden>
+      <span class="route-dot" aria-hidden="true"></span>
+      <span id="route-chip-text"></span>
+      <button id="route-chip-close" aria-label="Effacer l'itinéraire">×</button>
+    </div>
+
+    <aside class="panel" id="panel" hidden>
+      <button class="panel-close" id="panel-close" aria-label="Fermer">×</button>
+      <div class="panel-body" id="panel-body"></div>
+    </aside>
+
+    <nav class="dock" aria-label="Vues et informations">
+      <div class="dock-group" id="dock-views"></div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <div class="dock-group">
+        <button class="dock-btn" data-open="formations"></button>
+        <button class="dock-btn" data-open="itineraires"></button>
+      </div>
+    </nav>
+
+    <div class="attract" id="attract" hidden><span></span></div>
+
     <div class="credits">Données : IGN – BD TOPO®, BD ORTHO®</div>
 
     <div class="message" id="message" hidden></div>

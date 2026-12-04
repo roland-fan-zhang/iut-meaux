@@ -12,9 +12,9 @@ export function createUI() {
   const formatHeight = (h) => `${h.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} m de haut`;
 
   return {
-    showLabel(info) {
+    showLabel(info, name) {
       labelTag.hidden = !info.iut;
-      labelName.textContent = `Bâtiment ${info.num}`;
+      labelName.textContent = name || `Bâtiment ${info.num}`;
       labelMeta.textContent = formatHeight(info.h);
       label.hidden = false;
     },

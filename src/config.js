@@ -186,6 +186,19 @@ export const CONFIG = {
     maxTargetRadius: 90,
   },
 
+  // Vues prédéfinies (boutons en bas de l'écran). Sans `target`, c'est la vue d'accueil.
+  // target en 3D : [x vers l'est, y hauteur, z vers le sud (= −y du plan)] ; angles comme pour `camera`.
+  views: [
+    { id: 'ensemble', label: "Vue d'ensemble", icon: 'ensemble' },
+    { id: 'entree', label: 'Entrée', icon: 'porte', target: [9, 2, 27], distance: 56, elevation: 44, azimuth: -38 },
+    { id: 'parvis', label: 'Parvis', icon: 'parvis', target: [5, 4, -4], distance: 62, elevation: 26, azimuth: 172 },
+    { id: 'parking', label: 'Parking', icon: 'parking', target: [-20, 0, -18], distance: 72, elevation: 42, azimuth: -150 },
+    { id: 'dessus', label: 'Vue de dessus', icon: 'plan', target: [-2, 0, 2], distance: 210, elevation: 87, azimuth: 0 },
+  ],
+
+  // Mode veille : après ce délai sans contact, la caméra se promène seule entre les vues.
+  attract: { idleSeconds: 60, stepSeconds: 11, rotateSpeed: 0.35 },
+
   // Le message d'aide revient après ce délai sans interaction (s).
   idleHintSeconds: 25,
 
