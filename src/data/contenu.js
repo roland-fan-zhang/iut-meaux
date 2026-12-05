@@ -71,8 +71,4 @@ export const CONTENU = {
     titre: "Venir jusqu'à l'entrée",
     intro: "Choisissez un point de départ : le chemin s'affiche en bleu jusqu'à la porte principale.",
   },
-
-  veille: {
-    message: "Touchez l'écran pour découvrir l'IUT",
-  },
 };

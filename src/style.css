@@ -623,35 +623,7 @@ body {
   cursor: pointer;
 }
 
-/* --- Mode veille --- */
-.attract {
-  position: fixed;
-  left: 50%;
-  bottom: calc(var(--u) * 9.4);
-  transform: translateX(-50%);
-  padding: calc(var(--u) * 0.9) calc(var(--u) * 2);
-  border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
-  font-size: calc(var(--u) * 1.6);
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 7;
-  animation: attract-pulse 2.4s ease-in-out infinite;
-}
-
-.attract[hidden] {
-  display: none;
-}
-
-@keyframes attract-pulse {
-  50% {
-    transform: translateX(-50%) scale(1.05);
-    box-shadow: 0 0 0 calc(var(--u) * 0.9) rgba(47, 125, 246, 0.18);
-  }
-}
-
+/* --- Mode veille : pas de bandeau, la barre du bas s'atténue --- */
 body.is-attract .hint {
   opacity: 0;
 }

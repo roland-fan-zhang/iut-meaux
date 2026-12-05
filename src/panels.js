@@ -28,14 +28,11 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
   const body = document.getElementById('panel-body');
   const chip = document.getElementById('route-chip');
   const chipText = document.getElementById('route-chip-text');
-  const attract = document.getElementById('attract');
   const entranceLabel = document.getElementById('entrance-label');
   const entranceTag = entranceLabel.querySelector('.label-tag');
   const qrOverlay = document.getElementById('qr-overlay');
   let kind = null; // contenu affiché dans le panneau : 'building', 'formations', 'itineraires'
   let routes = [];
-
-  attract.querySelector('span').textContent = CONTENU.veille.message;
 
   for (const v of CONFIG.views) {
     const b = document.createElement('button');
@@ -199,13 +196,12 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
       entranceLabel.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     },
 
+    // Mode veille : pas de bandeau, seulement la barre du bas atténuée.
     showAttract() {
-      attract.hidden = false;
       document.body.classList.add('is-attract');
     },
 
     hideAttract() {
-      attract.hidden = true;
       document.body.classList.remove('is-attract');
     },
   };
