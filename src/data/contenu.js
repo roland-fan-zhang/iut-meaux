@@ -9,7 +9,7 @@ export const CONTENU = {
       nom: 'Bâtiment principal',
       description:
         "Le grand bâtiment en forme de navire, ouvert en 1992, dont la pointe s'avance vers la rue Jablinot. Une passerelle le relie au bâtiment ouest.",
-      points: ['Entrée principale côté allée Bercheny, juste au sud de la passerelle', 'Deux amphithéâtres'],
+      points: ['Entrée principale côté allée Bercheny, juste au sud de la passerelle', 'Amphi Bossuet', 'Amphi Luxembourg'],
     },
     BATIMENT0000000336689157: {
       nom: 'Bâtiment ouest',
