@@ -150,23 +150,54 @@ else if (aLightId > 3.5) vCarLight = vec3(1.0, 0.96, 0.86) * step(0.05, aLights.
   return material;
 }
 
-/** Piéton : jambes et bras articulés aux hanches et aux épaules (aLimb : 1-2 jambes, 3-4 bras). */
+/**
+ * Piéton (1,75 m, regard vers +x) : buste galbé, cou, tête, bras et jambes en deux segments
+ * (épaule–coude–main, hanche–genou–pied) pour une marche plus naturelle, sac à dos facultatif.
+ * aLimb : 0 corps ; 1-2 cuisses ; 3-4 jambes et pieds ; 5-6 bras ; 7-8 avant-bras et mains ; 9 sac.
+ * Impair = côté gauche (z < 0). aPivot : hanche ou épaule ; aPivot2 : genou ou coude.
+ */
 export function createPersonGeometry() {
   const C = CONFIG.colors;
+  const shoe = new THREE.Color(C.personLegs).multiplyScalar(0.78);
+  const bag = new THREE.Color(C.personLegs).multiplyScalar(0.9);
   const parts = [];
-  const add = (geometry, color, limb, pivot) => parts.push(prepare(geometry, color, { aLimb: limb, aPivot: pivot }));
-  for (const [side, limb] of [[-1, 1], [1, 2]]) {
-    add(new THREE.CapsuleGeometry(0.075, 0.7, 3, 8).translate(0, 0.46, side * 0.1), C.personLegs, limb, [0, 0.88, side * 0.1]);
+  const add = (geometry, color, limb = 0, pivot = [0, 0, 0], pivot2 = [0, 0, 0]) =>
+    parts.push(prepare(geometry, color, { aLimb: limb, aPivot: pivot, aPivot2: pivot2 }));
+
+  // Buste et bassin : profil de révolution, aplati d'avant en arrière.
+  const torso = [
+    [0, 0.84], [0.1, 0.845], [0.148, 0.9], [0.152, 0.98], [0.138, 1.06], [0.15, 1.17],
+    [0.168, 1.28], [0.18, 1.36], [0.165, 1.43], [0.1, 1.47], [0, 1.48],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  add(new THREE.LatheGeometry(torso, 12).scale(0.62, 1, 1), C.person);
+  add(new THREE.CylinderGeometry(0.043, 0.05, 0.12, 10).translate(0, 1.5, 0), C.personHead);
+  add(new THREE.SphereGeometry(0.1, 14, 10).scale(1.02, 1.14, 0.94).translate(0.012, 1.625, 0), C.personHead);
+
+  for (const [side, odd] of [[-1, 1], [1, 0]]) {
+    const z = side * 0.09;
+    const hip = [0, 0.9, z], knee = [0, 0.5, z];
+    add(new THREE.CapsuleGeometry(0.068, 0.32, 3, 8).translate(0, 0.7, z), C.personLegs, 2 - odd, hip);
+    add(new THREE.CapsuleGeometry(0.052, 0.34, 3, 8).translate(0, 0.3, z), C.personLegs, 4 - odd, hip, knee);
+    add(new THREE.CapsuleGeometry(0.042, 0.15, 3, 8).rotateZ(Math.PI / 2).scale(1, 0.85, 1.05).translate(0.055, 0.042, z), shoe, 4 - odd, hip, knee);
+
+    const za = side * 0.212;
+    const shoulder = [0, 1.39, za], elbow = [0, 1.11, za];
+    add(new THREE.SphereGeometry(0.056, 10, 8).translate(0, 1.39, za), C.person, 6 - odd, shoulder);
+    add(new THREE.CapsuleGeometry(0.045, 0.22, 3, 8).translate(0, 1.25, za), C.person, 6 - odd, shoulder);
+    add(new THREE.CapsuleGeometry(0.038, 0.2, 3, 8).translate(0, 0.99, za), C.person, 8 - odd, shoulder, elbow);
+    add(new THREE.SphereGeometry(0.043, 8, 6).scale(0.9, 1.15, 0.8).translate(0, 0.835, za), C.personHead, 8 - odd, shoulder, elbow);
   }
-  add(new THREE.CapsuleGeometry(0.17, 0.42, 4, 10).scale(0.72, 1, 1).translate(0, 1.18, 0), C.person, 0, [0, 0, 0]);
-  add(new THREE.SphereGeometry(0.11, 12, 8).translate(0.01, 1.63, 0), C.personHead, 0, [0, 0, 0]);
-  for (const [side, limb] of [[-1, 3], [1, 4]]) {
-    add(new THREE.CapsuleGeometry(0.052, 0.5, 3, 8).translate(0, 1.16, side * 0.235), C.person, limb, [0, 1.43, side * 0.235]);
-  }
+
+  // Sac à dos (visible chez une partie des piétons, voir aVariant).
+  add(new THREE.CapsuleGeometry(0.11, 0.16, 3, 8).scale(0.62, 1, 1.15).translate(-0.17, 1.2, 0), bag, 9);
   return mergeGeometries(parts);
 }
 
-/** Matériau des piétons : la marche est animée dans le shader (aGait = fréquence, phase, amplitude). */
+/**
+ * Matériau des piétons : la marche est animée dans le shader (aGait = fréquence, phase, amplitude) :
+ * balancement des cuisses et des bras, flexion du genou pendant la phase d'oscillation, coude
+ * légèrement plié, petit rebond du corps. aVariant (par piéton) : 1 = sac à dos.
+ */
 export function createPersonMaterial(uniforms) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
   applySiteShading(material);
@@ -180,28 +211,43 @@ export function createPersonMaterial(uniforms) {
         `#include <common>
 attribute float aLimb;
 attribute vec3 aPivot;
+attribute vec3 aPivot2;
 attribute vec3 aGait;
+attribute float aVariant;
 uniform float uTime;
 float personPhase() { return uTime * aGait.x * 6.2831853 + aGait.y; }
-float personAngle() {
-  float sw = sin(personPhase()) * 0.5 * aGait.z;
-  if (aLimb > 0.5 && aLimb < 1.5) return sw;
-  if (aLimb > 1.5 && aLimb < 2.5) return -sw;
-  if (aLimb > 2.5 && aLimb < 3.5) return -0.8 * sw;
-  if (aLimb > 3.5) return 0.8 * sw;
-  return 0.0;
+// x : angle à la hanche ou à l'épaule ; y : angle au genou ou au coude (radians, + = vers l'avant).
+vec2 personAngles() {
+  float limb = floor(aLimb + 0.5);
+  if (limb < 0.5 || limb > 8.5) return vec2(0.0);
+  float amp = aGait.z;
+  float ph = personPhase() + (1.0 - mod(limb, 2.0)) * 3.14159265; // côté droit en opposition
+  if (limb < 4.5) {
+    float knee = max(0.0, cos(ph + 0.35));
+    return vec2(0.42 * amp * sin(ph), limb > 2.5 ? -1.05 * amp * knee * knee : 0.0);
+  }
+  return vec2(-0.32 * amp * sin(ph), limb > 6.5 ? 0.18 + amp * (0.12 + 0.3 * max(0.0, -sin(ph))) : 0.0);
 }
 vec3 personRotate(vec3 v, float a) {
   float c = cos(a), s = sin(a);
   return vec3(v.x * c - v.y * s, v.x * s + v.y * c, v.z);
-}`,
+}
+bool personTwoJoints() { return (aLimb > 2.5 && aLimb < 4.5) || (aLimb > 6.5 && aLimb < 8.5); }`,
       )
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = personRotate(objectNormal, personAngle());')
+      .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+vec2 personAng = personAngles();
+if (personTwoJoints()) objectNormal = personRotate(objectNormal, personAng.y);
+objectNormal = personRotate(objectNormal, personAng.x);`,
+      )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-transformed = personRotate(transformed - aPivot, personAngle()) + aPivot;
-transformed.y += abs(cos(personPhase())) * 0.035 * aGait.z;`,
+if (personTwoJoints()) transformed = personRotate(transformed - aPivot2, personAng.y) + aPivot2;
+transformed = personRotate(transformed - aPivot, personAng.x) + aPivot;
+if (aLimb > 8.5 && aVariant < 0.5) transformed = vec3(-0.1, 1.2, 0.0); // pas de sac : sommets confondus
+transformed.y += (abs(cos(personPhase())) - 1.0) * 0.045 * aGait.z; // le corps descend jambes écartées`,
       );
   };
   material.customProgramCacheKey = () => 'site-person';

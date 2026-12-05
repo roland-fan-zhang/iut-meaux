@@ -25,6 +25,9 @@ export class Crowd {
     this.gait = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
     this.gait.setUsage(THREE.DynamicDrawUsage);
     geometry.setAttribute('aGait', this.gait);
+    // 1 = sac à dos (beaucoup d'étudiants en portent).
+    this.variant = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1);
+    geometry.setAttribute('aVariant', this.variant);
     this.mesh = new THREE.InstancedMesh(geometry, createPersonMaterial(uniforms), capacity);
     this.mesh.name = 'piétons';
     this.mesh.frustumCulled = false;
@@ -85,6 +88,8 @@ export class Crowd {
         scale: 0.92 + Math.random() * 0.14,
       };
       this.gait.setXYZ(slot, speed / 1.4, Math.random() * Math.PI * 2, 1);
+      this.variant.setX(slot, Math.random() < 0.45 ? 1 : 0);
+      this.variant.needsUpdate = true;
       this.people.push(person);
     }
   }
@@ -98,6 +103,8 @@ export class Crowd {
       const e = at[0] + Math.cos(a) * radius, n = at[1] + Math.sin(a) * radius;
       const heading = Math.atan2(at[1] - n, at[0] - e);
       this.gait.setXYZ(slot, 0, 0, 0);
+      this.variant.setX(slot, Math.random() < 0.35 ? 1 : 0);
+      this.variant.needsUpdate = true;
       this.setPose(slot, e, n, heading, 0.92 + Math.random() * 0.14);
       this.people.push({ slot, route: null });
     }
