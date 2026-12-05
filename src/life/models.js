@@ -93,9 +93,10 @@ export function createCarGeometry(type) {
 
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
+      // Face extérieure 2,5 cm au-delà du flanc : dans le même plan que la carrosserie, elle scintillait.
       const wheel = new THREE.CylinderGeometry(type.wheelRadius, type.wheelRadius, 0.24, 14)
         .rotateX(Math.PI / 2)
-        .translate((sx * type.wheelbase) / 2, type.wheelRadius, sz * (W / 2 - 0.12));
+        .translate((sx * type.wheelbase) / 2, type.wheelRadius, sz * (W / 2 - 0.12 + 0.025));
       parts.push(prepare(wheel, C.wheel, { aLightId: 0 }));
     }
   }
