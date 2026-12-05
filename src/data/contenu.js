@@ -14,7 +14,8 @@ export const CONTENU = {
     BATIMENT0000000336689157: {
       nom: 'Bâtiment ouest',
       description:
-        "Le bâtiment en béton qui porte l'enseigne de l'IUT, au bout du parvis. Côté place de Valmy, sa façade est vitrée avec des balcons ; une passerelle le relie au bâtiment principal.",
+        "Le bâtiment qui porte l'enseigne de l'IUT, au bout du parvis, relié au bâtiment principal par une passerelle. Sa bibliothèque couvre le commerce, la gestion, la comptabilité, la banque, l'assurance, l'immobilier, l'informatique et le multimédia.",
+      // Collections de la bibliothèque : page « Bibliothèques » du site de l'Université Gustave Eiffel.
       points: ['Point de restauration', 'Bibliothèque universitaire (BU)', "Parking de l'IUT juste à côté (entrée rue Jablinot)"],
     },
     // Sans description ni points, toucher le bâtiment affiche seulement son nom, sans fiche.
