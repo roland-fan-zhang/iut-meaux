@@ -22,7 +22,13 @@ export const CONTENU = {
       nom: 'Bâtiment ouest',
       description:
         "Le bâtiment de béton où ont lieu les cours de TD et de TP. On y accède par la passerelle depuis le bâtiment principal, ou par le parking de l'IUT.",
-      points: ['Point de restauration', 'Bibliothèque universitaire (BU)', 'Studio audiovisuel', 'Entrée parking'],
+      points: [
+        'Point de restauration',
+        'Bibliothèque universitaire (BU)',
+        'Studio audiovisuel',
+        'Salles de réalité virtuelle (VR)',
+        'Entrée parking',
+      ],
     },
     // Sans description ni points, toucher le bâtiment affiche seulement son nom, sans fiche.
     BATIMENT0000002498210998: {
