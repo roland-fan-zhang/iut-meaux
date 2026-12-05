@@ -145,10 +145,11 @@ export const EXTRAS = {
       // « DE » se place à gauche de la barre : les initiales I, U, T s'alignent juste après.
       lines: ['INSTITUT', 'UNIVERSITAIRE', { before: 'DE', text: 'TECHNOLOGIE' }],
       wall: [[1.9, -19.4], [-10.5, -20.2]], // mur du bâtiment, dans le sens du contour IGN
-      from: 0.8, // distance depuis le début du mur (côté passerelle)
-      width: 6.6,
-      bottom: 9.2,
-      height: 3.4,
+      // Agrandie d'un tiers pour être lisible de loin ; elle s'arrête avant la colonne de fenêtres (u = 9,7 m).
+      from: 0.5, // distance depuis le début du mur (côté passerelle)
+      width: 8.9,
+      bottom: 8.6,
+      height: 4.6,
     },
   ],
 
