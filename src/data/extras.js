@@ -214,6 +214,20 @@ export const EXTRAS = {
       points: [[80, 46.2], [33, 39.6], [12, 37.6], [6, 35.8], [4.6, 30], [4.6, 10], [5.0, -12], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
     },
     {
+      // Arrêt de bus « Médiathèque » : données ouvertes Île-de-France Mobilités (arrêt 10819,
+      // Lambert-93 691148 / 6872731), sur le trottoir ouest de la rue Cornillon, contre la médiathèque.
+      // Puis l'allée de l'Abbaye (axe IGN) au sud de la médiathèque, le tour du navire par le sud
+      // et l'allée Bercheny jusqu'à l'entrée.
+      name: 'Arrêt de bus Médiathèque → entrée',
+      itinerary: "Depuis l'arrêt Médiathèque",
+      start: 'Arrêt de bus Médiathèque', // étiquette « Départ » sur le premier point
+      weight: 1,
+      points: [
+        [89.5, -31.3], [91.4, -33.5], [91.7, -44.3], [87.4, -44.6], [58.3, -46.6], [43.6, -48.1], [32.0, -49.2],
+        [27.9, -66.1], [12.1, -67.9], [9.2, -68.7], [8.2, -52.0], [7.4, -38.0], [8.2, -32.0], [9.3, -28.5],
+      ],
+    },
+    {
       name: 'Passants, trottoir nord de la rue Jablinot',
       weight: 2,
       reverseChance: 0.5,

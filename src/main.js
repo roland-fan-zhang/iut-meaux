@@ -105,9 +105,13 @@ function showItinerary(id, { fromAttract = false } = {}) {
   panels.showRouteChip(itineraries.current.label, frame.minutes);
   // Cadrage : tout le trajet et l'entrée (avec son étiquette), vus de haut depuis le sud-ouest :
   // l'entrée donne à l'ouest, sous la passerelle, c'est de ce côté qu'on la voit le mieux.
-  const points = visiblePart(itineraries.current.points);
+  // Un départ nommé (arrêt de bus) reste dans le cadre, même s'il est loin dans le fondu.
+  const { start, points: route } = itineraries.current;
+  const points = start ? route.map(([e, n]) => new THREE.Vector3(e, 0, -n)) : visiblePart(route);
   const anchor = itineraries.entranceAnchor();
   if (anchor) points.push(anchor.setY(anchor.y + 4));
+  const startAnchor = itineraries.startAnchor();
+  if (startAnchor) points.push(startAnchor.setY(startAnchor.y + 4));
   rig.flyTo(frameOnScreen(points, 22 * DEG, -35 * DEG), 2.0);
 }
 
@@ -271,6 +275,14 @@ function select(info) {
   }
 }
 
+function updateStartLabel() {
+  const anchor = itineraries.startAnchor();
+  if (!anchor) return panels.placeStartLabel(0, 0, false);
+  anchor.project(camera);
+  const visible = anchor.z < 1 && Math.abs(anchor.x) < 1.05 && Math.abs(anchor.y) < 1.05;
+  panels.placeStartLabel(((anchor.x + 1) / 2) * window.innerWidth, ((1 - anchor.y) / 2) * window.innerHeight, visible, itineraries.current.start);
+}
+
 function updateEntranceLabel() {
   const anchor = itineraries.markerVisible ? itineraries.entranceAnchor() : null;
   if (!anchor) return panels.placeEntranceLabel(0, 0, false);
@@ -395,6 +407,7 @@ renderer.setAnimationLoop((now) => {
   rig.update(dt);
   updateLabel();
   updateEntranceLabel();
+  updateStartLabel();
   pipeline.render();
   trackPerformance(frameMs);
 

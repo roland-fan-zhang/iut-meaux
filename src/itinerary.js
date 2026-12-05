@@ -44,7 +44,7 @@ void main() {
 export function createItineraries(scene, extras, entrance) {
   const routes = (extras.pedestrianRoutes ?? [])
     .filter((r) => r.itinerary)
-    .map((r) => ({ id: r.itinerary, label: r.itinerary, points: r.points, pl: polyline(r.points) }));
+    .map((r) => ({ id: r.itinerary, label: r.itinerary, start: r.start, points: r.points, pl: polyline(r.points) }));
 
   const uniforms = {
     uTime: { value: 0 },
@@ -199,6 +199,13 @@ export function createItineraries(scene, extras, entrance) {
           current = null;
         }
       }
+    },
+
+    /** Point 3D au-dessus du départ (arrêt de bus…) quand l'itinéraire affiché en nomme un. */
+    startAnchor() {
+      if (!current?.start || fadeOut) return null;
+      const [e, n] = current.points[0];
+      return new THREE.Vector3(e, 3.0, -n);
     },
 
     /** Point 3D au-dessus de l'entrée, pour placer l'étiquette « Entrée principale ». */

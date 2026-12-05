@@ -31,6 +31,8 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
   const entranceLabel = document.getElementById('entrance-label');
   const entranceTag = entranceLabel.querySelector('.label-tag');
   const qrOverlay = document.getElementById('qr-overlay');
+  const startLabel = document.getElementById('start-label');
+  const startName = document.getElementById('start-label-name');
   let kind = null; // contenu affiché dans le panneau : 'building', 'formations', 'itineraires'
   let routes = [];
 
@@ -194,6 +196,14 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
       if (!visible) return;
       entranceTag.hidden = !withTag;
       entranceLabel.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    },
+
+    /** Étiquette « Départ » (arrêt de bus…) au premier point de l'itinéraire. */
+    placeStartLabel(x, y, visible, name = '') {
+      startLabel.hidden = !visible;
+      if (!visible) return;
+      if (startName.textContent !== name) startName.textContent = name;
+      startLabel.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     },
 
     // Mode veille : pas de bandeau, seulement la barre du bas atténuée.
