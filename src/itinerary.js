@@ -41,6 +41,43 @@ void main() {
 }
 `;
 
+/**
+ * Remplace chaque angle du tracé par un arc de cercle (rayon `radius`, réduit quand les segments
+ * voisins sont courts) : sans cela, le ruban s'amincit dans les virages serrés.
+ */
+function roundCorners(pts, radius = 2.5, step = 0.35) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], [cx, cy] = pts[i + 1];
+    const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by);
+    if (l1 < 1e-6 || l2 < 1e-6) continue;
+    const d1 = [(bx - ax) / l1, (by - ay) / l1], d2 = [(cx - bx) / l2, (cy - by) / l2];
+    const turn = Math.acos(THREE.MathUtils.clamp(d1[0] * d2[0] + d1[1] * d2[1], -1, 1));
+    if (turn < 0.05) {
+      out.push(pts[i]);
+      continue;
+    }
+    const tanHalf = Math.tan(turn / 2);
+    const t = Math.min(radius * tanHalf, l1 / 2, l2 / 2); // du sommet aux points de tangence
+    const r = t / tanHalf;
+    const s = Math.sign(d1[0] * d2[1] - d1[1] * d2[0]) || 1; // 1 : virage à gauche
+    const p1 = [bx - d1[0] * t, by - d1[1] * t];
+    const center = [p1[0] - d1[1] * s * r, p1[1] + d1[0] * s * r];
+    const a0 = Math.atan2(p1[1] - center[1], p1[0] - center[0]);
+    const a1 = Math.atan2(by + d2[1] * t - center[1], bx + d2[0] * t - center[0]);
+    let da = a1 - a0;
+    if (s > 0 && da < 0) da += 2 * Math.PI;
+    if (s < 0 && da > 0) da -= 2 * Math.PI;
+    const n = Math.max(2, Math.ceil((Math.abs(da) * r) / step));
+    for (let k = 0; k <= n; k++) {
+      const a = a0 + (da * k) / n;
+      out.push([center[0] + Math.cos(a) * r, center[1] + Math.sin(a) * r]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
 export function createItineraries(scene, extras, entrance) {
   const routes = (extras.pedestrianRoutes ?? [])
     .filter((r) => r.itinerary)
@@ -92,18 +129,28 @@ export function createItineraries(scene, extras, entrance) {
   let markerAlpha = 0;
 
   function buildMesh(route) {
-    const pts = route.points;
-    const { cum } = route.pl;
+    // Virages arrondis, puis décalage en onglet : le ruban garde sa largeur dans les angles.
+    const pts = roundCorners(route.points);
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const half = 1.0;
     const position = [], u = [], side = [];
-    const offsetAt = (i) => {
-      const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, pts.length - 1)];
+    const rightNormal = (a, b) => {
       const dx = b[0] - a[0], dy = b[1] - a[1];
       const len = Math.hypot(dx, dy) || 1;
       return [dy / len, -dx / len]; // à droite du sens de marche
     };
+    const offsets = pts.map((p, i) => {
+      const n1 = rightNormal(pts[Math.max(i - 1, 0)], i > 0 ? p : pts[1]);
+      const n2 = rightNormal(i < pts.length - 1 ? p : pts[i - 1], pts[Math.min(i + 1, pts.length - 1)]);
+      let mx = n1[0] + n2[0], my = n1[1] + n2[1];
+      const ml = Math.hypot(mx, my) || 1;
+      mx /= ml; my /= ml;
+      const miter = 1 / Math.max(0.5, mx * n1[0] + my * n1[1]); // au plus ×2
+      return [mx * miter, my * miter];
+    });
     const vertex = (i, s) => {
-      const [re, rn] = offsetAt(i);
+      const [re, rn] = offsets[i];
       position.push(pts[i][0] + re * half * s, 0.12, -(pts[i][1] + rn * half * s));
       u.push(cum[i]);
       side.push(s);
@@ -123,6 +170,7 @@ export function createItineraries(scene, extras, entrance) {
       m.frustumCulled = false;
       ribbon.add(m);
     }
+    ribbon.userData.length = cum[cum.length - 1];
     return ribbon;
   }
 
@@ -146,7 +194,7 @@ export function createItineraries(scene, extras, entrance) {
       fadeOut = false;
       uniforms.uDraw.value = 0;
       uniforms.uOpacity.value = 1;
-      uniforms.uLength.value = route.pl.length;
+      uniforms.uLength.value = mesh.userData.length;
       marker = true;
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const [e, n] of route.points) {
