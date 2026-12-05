@@ -3,26 +3,19 @@
 
 export const CONTENU = {
   // Fiches des bâtiments de l'IUT (clé = identifiant IGN du bâtiment).
+  // description : présentation du bâtiment ; points : les infos utiles aux visiteurs (services, accès).
   batiments: {
     BATIMENT0000000336688541: {
       nom: 'Bâtiment principal',
-      description: "Le grand bâtiment en forme de navire, ouvert en 1992. Sa pointe s'avance vers la rue Jablinot.",
-      points: [
-        'Entrée principale côté allée Bercheny, juste au sud de la passerelle',
-        'Grande verrière à bandeaux côté parvis',
-        'Relié au bâtiment ouest par une passerelle',
-      ],
+      description:
+        "Le grand bâtiment en forme de navire, ouvert en 1992, dont la pointe s'avance vers la rue Jablinot. Côté parvis, une grande verrière à bandeaux ; une passerelle le relie au bâtiment ouest.",
+      points: ['Entrée principale côté allée Bercheny, juste au sud de la passerelle'],
     },
     BATIMENT0000000336689157: {
       nom: 'Bâtiment ouest',
-      description: "Le bâtiment en béton qui porte l'enseigne de l'IUT, entre le parking et la place de Valmy.",
-      points: [
-        'Point de restauration',
-        'Bibliothèque universitaire (BU)',
-        "Enseigne « Institut universitaire de technologie » au bout du parvis",
-        'Façade vitrée et balcons côté place de Valmy',
-        'Relié au bâtiment principal par une passerelle',
-      ],
+      description:
+        "Le bâtiment en béton qui porte l'enseigne de l'IUT, au bout du parvis, entre le parking et la place de Valmy. Côté place de Valmy, sa façade est vitrée avec des balcons ; une passerelle le relie au bâtiment principal.",
+      points: ['Point de restauration', 'Bibliothèque universitaire (BU)'],
     },
     // Sans description ni points, toucher le bâtiment affiche seulement son nom, sans fiche.
     BATIMENT0000002498210998: {
