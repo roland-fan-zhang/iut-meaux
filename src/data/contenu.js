@@ -15,9 +15,10 @@ export const CONTENU = {
     },
     BATIMENT0000000336689157: {
       nom: 'Bâtiment ouest',
-      description:
-        "Le bâtiment en béton qui porte l'enseigne de l'IUT, entre le parking et la place de Valmy. On y trouve un point de restauration et une bibliothèque universitaire (BU).",
+      description: "Le bâtiment en béton qui porte l'enseigne de l'IUT, entre le parking et la place de Valmy.",
       points: [
+        'Point de restauration',
+        'Bibliothèque universitaire (BU)',
         "Enseigne « Institut universitaire de technologie » au bout du parvis",
         'Façade vitrée et balcons côté place de Valmy',
         'Relié au bâtiment principal par une passerelle',
