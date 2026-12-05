@@ -14,7 +14,7 @@ export const CONTENU = {
     BATIMENT0000000336689157: {
       nom: 'Bâtiment ouest',
       description:
-        "Le bâtiment de béton à l'enseigne de l'IUT, dont la façade vitrée, bordée de balcons, donne sur la place de Valmy. Une passerelle le relie au bâtiment principal.",
+        "Le bâtiment de béton où ont lieu les cours de TD et de TP. On y accède par la passerelle depuis le bâtiment principal, ou par le parking de l'IUT.",
       points: ['Point de restauration', 'Bibliothèque universitaire (BU)', "Parking de l'IUT juste à côté (entrée rue Jablinot)"],
     },
     // Sans description ni points, toucher le bâtiment affiche seulement son nom, sans fiche.
