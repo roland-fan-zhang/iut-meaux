@@ -9,13 +9,20 @@ export const CONTENU = {
       nom: 'Bâtiment principal',
       description:
         "Le grand bâtiment en forme de navire, ouvert en 1992, dont la pointe s'avance vers la rue Jablinot. Une passerelle le relie au bâtiment ouest.",
-      points: ['Amphi Bossuet', 'Amphi Luxembourg'],
+      points: [
+        'Amphi Bossuet',
+        'Amphi Luxembourg',
+        'Salles informatiques',
+        'Associations étudiantes',
+        'Accès PMR et ascenseur',
+        'Wi-Fi eduroam',
+      ],
     },
     BATIMENT0000000336689157: {
       nom: 'Bâtiment ouest',
       description:
         "Le bâtiment de béton où ont lieu les cours de TD et de TP. On y accède par la passerelle depuis le bâtiment principal, ou par le parking de l'IUT.",
-      points: ['Point de restauration', 'Bibliothèque universitaire (BU)', "Parking de l'IUT juste à côté (entrée rue Jablinot)"],
+      points: ['Point de restauration', 'Bibliothèque universitaire (BU)', 'Studio', "Parking de l'IUT juste à côté (entrée rue Jablinot)"],
     },
     // Sans description ni points, toucher le bâtiment affiche seulement son nom, sans fiche.
     BATIMENT0000002498210998: {
