@@ -114,19 +114,23 @@ export function createItineraries(scene, extras, entrance) {
     new THREE.RingGeometry(1.1, 1.55, 48).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: CONFIG.colors.accent, transparent: true, depthWrite: false, opacity: 0 }),
   );
+  const entranceRing = new THREE.Vector3();
   if (entrance) {
     const [e, n] = entrance.point;
     const [oe, on] = entrance.normal;
-    ring.position.set(e + oe * 1.8, 0.1, -(n + on * 1.8));
+    entranceRing.set(e + oe * 1.8, 0.1, -(n + on * 1.8));
+    ring.position.copy(entranceRing);
   }
+  const entranceAnchor = () => (entrance ? new THREE.Vector3(entrance.point[0], 3.6, -entrance.point[1]) : null);
   ring.visible = false;
   group.add(ring);
 
   let mesh = null;
   let current = null;
   let fadeOut = false;
-  let marker = false; // repère de l'entrée : anneau qui pulse + étiquette
+  let marker = false; // repère : anneau qui pulse + étiquette
   let markerAlpha = 0;
+  let place = null; // lieu désigné par le repère (entrée du parking…) ; null : entrée principale
 
   function buildMesh(route) {
     // Virages arrondis, puis décalage en onglet : le ruban garde sa largeur dans les angles.
@@ -196,6 +200,8 @@ export function createItineraries(scene, extras, entrance) {
       uniforms.uOpacity.value = 1;
       uniforms.uLength.value = mesh.userData.length;
       marker = true;
+      place = null;
+      ring.position.copy(entranceRing);
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const [e, n] of route.points) {
         x0 = Math.min(x0, e); x1 = Math.max(x1, e); y0 = Math.min(y0, n); y1 = Math.max(y1, n);
@@ -218,11 +224,32 @@ export function createItineraries(scene, extras, entrance) {
     showEntrance() {
       if (current) fadeOut = true;
       marker = Boolean(entrance);
+      place = null;
+      ring.position.copy(entranceRing);
     },
 
-    /** L'étiquette « Entrée principale » doit-elle être affichée ? */
+    /** Repère d'un autre lieu ({ name, at: [x, y] }), par exemple l'entrée du parking. */
+    showPlace(p) {
+      if (!p) return;
+      if (current) fadeOut = true;
+      marker = true;
+      place = p;
+      ring.position.set(p.at[0], 0.1, -p.at[1]);
+    },
+
+    /** L'étiquette du repère doit-elle être affichée ? */
     get markerVisible() {
       return marker;
+    },
+
+    /** Nom affiché sur l'étiquette du repère. */
+    get markerName() {
+      return place ? place.name : 'Entrée principale';
+    },
+
+    /** Point 3D au-dessus du repère, pour placer son étiquette. */
+    markerAnchor() {
+      return place ? new THREE.Vector3(place.at[0], 2.4, -place.at[1]) : entranceAnchor();
     },
 
     update(dt) {
@@ -257,10 +284,6 @@ export function createItineraries(scene, extras, entrance) {
     },
 
     /** Point 3D au-dessus de l'entrée, pour placer l'étiquette « Entrée principale ». */
-    entranceAnchor() {
-      if (!entrance) return null;
-      const [e, n] = entrance.point;
-      return new THREE.Vector3(e, 3.6, -n);
-    },
+    entranceAnchor,
   };
 }

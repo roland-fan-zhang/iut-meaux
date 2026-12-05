@@ -79,6 +79,12 @@ export const EXTRAS = {
   // puis clôture blanche à barreaudage le long du parvis.
   fences: [{ line: [[-31.5, 35.0], [-1.2, 35.0], [-1.2, -8.5]], height: 1.2 }],
 
+  // Repères montrés avec certaines vues (anneau qui pulse + étiquette), voir `place` dans CONFIG.views.
+  places: [
+    // Ouverture du grillage au coin nord-ouest du parking, sur la rue Jablinot (entrée et sortie).
+    { id: 'parking', name: 'Entrée du parking', at: [-37.0, 35.4] },
+  ],
+
   // Fenêtres relevées sur la photo de la façade nord du bâtiment en béton (vue depuis le parking).
   // wall : extrémités du mur dans le sens du contour IGN ; chaque fenêtre = [u0, u1, y0, y1] en mètres,
   // u mesuré le long du mur depuis son premier point, y depuis le sol.

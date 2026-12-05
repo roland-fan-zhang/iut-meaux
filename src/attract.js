@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 // Mode veille : quand personne ne touche l'écran, la caméra enchaîne les vues, tourne
 // lentement, montre un itinéraire et rejoue de temps en temps l'apparition par balayage.
 
-export function createAttract({ rig, viewFor, routes, onEnter, onExit, showItinerary, hideItinerary, showEntrance, replayIntro }) {
+export function createAttract({ rig, viewFor, routes, onEnter, onExit, showItinerary, hideItinerary, showViewPlace, replayIntro }) {
   const { stepSeconds, rotateSpeed } = CONFIG.attract;
   const sequence = ['ensemble', 'parvis', 'route', 'entree', 'parking', 'dessus'];
   let active = false;
@@ -17,7 +17,7 @@ export function createAttract({ rig, viewFor, routes, onEnter, onExit, showItine
       return;
     }
     hideItinerary();
-    if (name === 'entree') showEntrance();
+    showViewPlace(name); // repère de la vue (entrée, entrée du parking…)
     const view = viewFor(name);
     if (view) rig.flyTo(view, 4.5);
   }

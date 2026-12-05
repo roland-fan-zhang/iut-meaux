@@ -30,6 +30,7 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
   const chipText = document.getElementById('route-chip-text');
   const entranceLabel = document.getElementById('entrance-label');
   const entranceTag = entranceLabel.querySelector('.label-tag');
+  const entranceName = entranceLabel.querySelector('.label-name');
   const qrOverlay = document.getElementById('qr-overlay');
   const startLabel = document.getElementById('start-label');
   const startName = document.getElementById('start-label-name');
@@ -191,10 +192,11 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
     },
 
     /** withTag : pastille « Arrivée » quand un itinéraire mène à l'entrée. */
-    placeEntranceLabel(x, y, visible, withTag = true) {
+    placeEntranceLabel(x, y, visible, withTag = true, name = 'Entrée principale') {
       entranceLabel.hidden = !visible;
       if (!visible) return;
       entranceTag.hidden = !withTag;
+      if (entranceName.textContent !== name) entranceName.textContent = name;
       entranceLabel.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     },
 

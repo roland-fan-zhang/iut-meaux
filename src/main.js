@@ -85,9 +85,16 @@ const panels = createPanels({
 });
 panels.setRoutes(itineraries.routes);
 
+/** Repère associé à une vue (CONFIG.views[].place) : entrée principale ou lieu de extras.places. */
+function showViewPlace(id) {
+  const place = CONFIG.views.find((v) => v.id === id)?.place;
+  if (place === 'entree') itineraries.showEntrance();
+  else if (place) itineraries.showPlace(EXTRAS.places?.find((p) => p.id === place));
+}
+
 function goToView(id) {
   clearItinerary();
-  if (id === 'entree') itineraries.showEntrance();
+  showViewPlace(id);
   select(null);
   panels.close();
   panels.setActiveView(id);
@@ -183,7 +190,7 @@ const attract = createAttract({
   routes: itineraries.routes,
   showItinerary,
   hideItinerary: clearItinerary,
-  showEntrance: () => itineraries.showEntrance(),
+  showViewPlace,
   replayIntro: () => startIntro(),
   onEnter: () => {
     select(null);
@@ -284,11 +291,11 @@ function updateStartLabel() {
 }
 
 function updateEntranceLabel() {
-  const anchor = itineraries.markerVisible ? itineraries.entranceAnchor() : null;
+  const anchor = itineraries.markerVisible ? itineraries.markerAnchor() : null;
   if (!anchor) return panels.placeEntranceLabel(0, 0, false);
   anchor.project(camera);
   const visible = anchor.z < 1 && Math.abs(anchor.x) < 1.05 && Math.abs(anchor.y) < 1.05;
-  panels.placeEntranceLabel(((anchor.x + 1) / 2) * window.innerWidth, ((1 - anchor.y) / 2) * window.innerHeight, visible, Boolean(itineraries.current));
+  panels.placeEntranceLabel(((anchor.x + 1) / 2) * window.innerWidth, ((1 - anchor.y) / 2) * window.innerHeight, visible, Boolean(itineraries.current), itineraries.markerName);
 }
 
 function updateLabel() {

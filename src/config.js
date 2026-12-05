@@ -190,11 +190,12 @@ export const CONFIG = {
   // Vues prédéfinies (boutons en bas de l'écran). Sans `target` ni `fit`, c'est la vue d'accueil.
   // target en 3D : [x vers l'est, y hauteur, z vers le sud (= −y du plan)] ; angles comme pour `camera`.
   // fit : rectangle du plan [x0, y0, x1, y1] à faire tenir à l'écran (distance calculée selon l'écran).
+  // place : repère montré avec la vue : 'entree' (entrée principale) ou un id de extras.places.
   views: [
     { id: 'ensemble', label: "Vue d'ensemble", icon: 'ensemble' },
-    { id: 'entree', label: 'Entrée', icon: 'porte', target: [9, 2, 27], distance: 56, elevation: 44, azimuth: -38 },
+    { id: 'entree', label: 'Entrée', icon: 'porte', target: [9, 2, 27], distance: 56, elevation: 44, azimuth: -38, place: 'entree' },
     { id: 'parvis', label: 'Parvis', icon: 'parvis', target: [5, 4, -4], distance: 62, elevation: 26, azimuth: 172 },
-    { id: 'parking', label: 'Parking', icon: 'parking', target: [-20, 0, -18], distance: 72, elevation: 42, azimuth: -150 },
+    { id: 'parking', label: 'Parking', icon: 'parking', fit: [-41, 1, 0, 39], elevation: 42, azimuth: -150, place: 'parking' }, // parking + son entrée
     { id: 'dessus', label: 'Vue de dessus', icon: 'plan', fit: [-44, -65, 29, 37], elevation: 87, azimuth: 180 }, // sud en haut
   ],
 
