@@ -209,9 +209,20 @@ export const EXTRAS = {
     },
     {
       name: 'Place de Valmy → entrée',
-      itinerary: 'Depuis la place de Valmy',
       weight: 3,
       points: [[-45, -51], [-20, -46], [-3, -43.5], [4.2, -38], [7.8, -30.6], [9.3, -28.5]],
+    },
+    {
+      // Gare de Meaux (arrêt ferré IDFM, Lambert-93 ≈ 690721 / 6872970) → entrée : chemin piéton
+      // calculé par le service d'itinéraire de l'IGN (BD TOPO), 685 m : parvis de la gare, rue des
+      // Trinitaires, rue de Condé, place de Valmy, allée Bercheny. La gare est hors de la zone affichée :
+      // seule la fin du trajet (à moins de 100 m du site) est tracée ; walkLength donne le temps total.
+      name: 'Gare de Meaux → entrée',
+      itinerary: 'Depuis la gare de Meaux',
+      start: 'Gare de Meaux (580 m)', // étiquette « Départ » au bord de la zone affichée
+      walkLength: 685,
+      weight: 2,
+      points: [[-89.0, -46.6], [-84.8, -46.3], [-85.5, -41.9], [-78.9, -41.9], [7.3, -35.0], [7.6, -30.8], [9.3, -28.5]],
     },
     {
       name: 'Rue Jablinot (est) → entrée',

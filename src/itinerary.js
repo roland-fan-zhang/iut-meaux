@@ -81,7 +81,12 @@ function roundCorners(pts, radius = 2.5, step = 0.35) {
 export function createItineraries(scene, extras, entrance) {
   const routes = (extras.pedestrianRoutes ?? [])
     .filter((r) => r.itinerary)
-    .map((r) => ({ id: r.itinerary, label: r.itinerary, start: r.start, points: r.points, pl: polyline(r.points) }));
+    .map((r) => {
+      const pl = polyline(r.points);
+      // Temps de marche à 1,3 m/s ; walkLength : longueur totale quand le trajet n'est tracé qu'en partie.
+      const minutes = Math.max(1, Math.round((r.walkLength ?? pl.length) / 1.3 / 60));
+      return { id: r.itinerary, label: r.itinerary, start: r.start, points: r.points, pl, minutes };
+    });
 
   const uniforms = {
     uTime: { value: 0 },
@@ -209,7 +214,7 @@ export function createItineraries(scene, extras, entrance) {
       return {
         center: [(x0 + x1) / 2, (y0 + y1) / 2],
         size: Math.max(x1 - x0, y1 - y0),
-        minutes: Math.max(1, Math.round(route.pl.length / 1.3 / 60)),
+        minutes: route.minutes,
         length: route.pl.length,
       };
     },

@@ -143,7 +143,7 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
            .map(
              (r) => `<button class="route-btn" data-route="${esc(r.id)}">
                ${icon('itineraires')}<span class="route-name">${esc(r.label)}</span>
-               <span class="route-time">≈ ${Math.max(1, Math.round(r.pl.length / 1.3 / 60))} min</span>
+               <span class="route-time">≈ ${r.minutes} min</span>
              </button>`,
            )
            .join('')}</div>`,
