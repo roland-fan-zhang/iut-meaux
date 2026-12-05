@@ -213,6 +213,12 @@ export const EXTRAS = {
       points: [[-45, -51], [-20, -46], [-3, -43.5], [4.2, -38], [7.8, -30.6], [9.3, -28.5]],
     },
     {
+      name: 'Rue Jablinot (est) → entrée',
+      itinerary: 'Depuis la rue Jablinot, côté est',
+      weight: 2,
+      points: [[80, 46.2], [33, 39.6], [12, 37.6], [6, 35.8], [4.6, 30], [4.6, 10], [5.0, -12], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
+    },
+    {
       // Gare de Meaux (arrêt ferré IDFM, Lambert-93 ≈ 690721 / 6872970) → entrée : chemin piéton
       // calculé par le service d'itinéraire de l'IGN (BD TOPO), 685 m : parvis de la gare, rue des
       // Trinitaires, rue de Condé, place de Valmy, allée Bercheny. La gare est hors de la zone affichée :
@@ -223,12 +229,6 @@ export const EXTRAS = {
       walkLength: 685,
       weight: 2,
       points: [[-89.0, -46.6], [-84.8, -46.3], [-85.5, -41.9], [-78.9, -41.9], [7.3, -35.0], [7.6, -30.8], [9.3, -28.5]],
-    },
-    {
-      name: 'Rue Jablinot (est) → entrée',
-      itinerary: 'Depuis la rue Jablinot, côté est',
-      weight: 2,
-      points: [[80, 46.2], [33, 39.6], [12, 37.6], [6, 35.8], [4.6, 30], [4.6, 10], [5.0, -12], [5.6, -21], [7.6, -26.8], [9.3, -28.5]],
     },
     {
       // Arrêt de bus « Médiathèque » : données ouvertes Île-de-France Mobilités (arrêt 10819,
