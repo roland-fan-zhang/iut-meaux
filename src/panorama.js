@@ -3,6 +3,7 @@ import hallUrl from './assets/hall-360.jpg';
 import entreeUrl from './assets/entree-360.jpg';
 import amphiLuxembourgUrl from './assets/amphi-luxembourg-360.jpg';
 import amphiBossuetUrl from './assets/amphi-bossuet-360.jpg';
+import courUrl from './assets/cour-360.jpg';
 
 // Vues à 360° (photos équirectangulaires 2:1), affichées en plein écran avec Marzipano :
 // on regarde autour en glissant, on zoome en pinçant, et la vue tourne seule quand personne ne touche.
@@ -40,6 +41,8 @@ export const PANORAMAS = {
       },
       // Flèche dans le passage derrière le poteau blanc, à gauche de la colonne ronde (x ≈ 881 px, y ≈ 520 px).
       { vers: 'amphiBossuet', yaw: -0.375, pitch: 0.06, texte: 'Amphithéâtre Bossuet', titre: 'Amphithéâtre Bossuet' },
+      // Flèche sur la porte vitrée à droite de l'accueil, devant la poubelle blanche (x ≈ 1680 px, y ≈ 522 px).
+      { vers: 'cour', yaw: 2.14, pitch: 0.07, texte: 'Cour', titre: 'Cour' },
     ],
   },
   entree: {
@@ -88,6 +91,13 @@ export const PANORAMAS = {
         arrivee: { yaw: 3.07, pitch: 0.01 },
       },
     ],
+  },
+  cour: {
+    url: courUrl,
+    width: 2000,
+    yaw: 0.05,
+    pitch: 0,
+    fov: 85, // face à la pelouse, ses bancs et ses tables, devant le bâtiment voisin
   },
 };
 
