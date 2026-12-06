@@ -227,8 +227,8 @@ export const EXTRAS = {
       wall: [[16.44, 18.86], [15.54, 34.16]], // face est de la pointe (hollowTips), de la base vers la proue
       from: 11.6, // partie pleine du mur, entre le balcon (s = 11) et la proue (s = 15,3) : le mot y est centré
       width: 3.0,
-      bottom: 14.4,
-      height: 1.0, // hauteur des lettres
+      bottom: 14.5,
+      height: 0.8, // hauteur des lettres
       relief: 0.1, // saillie sur le mur
     },
   ],

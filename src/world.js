@@ -568,12 +568,12 @@ const polygonShape = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vect
 const RAISED_GLYPHS = {
   I: (x0, h, t) => ({ width: t, shapes: [polygonShape([[x0, 0], [x0 + t, 0], [x0 + t, h], [x0, h]])] }),
   T: (x0, h, t) => {
-    const w = 0.62 * h, a = x0 + (w - t) / 2, b = a + t;
+    const w = 0.8 * h, a = x0 + (w - t) / 2, b = a + t;
     const outline = [[a, 0], [b, 0], [b, h - t], [x0 + w, h - t], [x0 + w, h], [x0, h], [x0, h - t], [a, h - t]];
     return { width: w, shapes: [polygonShape(outline)] };
   },
   U: (x0, h, t) => {
-    const w = 0.66 * h, r = w / 2;
+    const w = 0.76 * h, r = w / 2;
     const s = new THREE.Shape();
     s.moveTo(x0, h);
     s.lineTo(x0, r);
@@ -599,7 +599,7 @@ function createRaisedLetters({ text, wall, from, width, bottom, height, relief =
   const de = (e2 - e1) / len, dn = (n2 - n1) / len;
   const ne = dn, nn = -de; // normale extérieure (anneau en sens trigo)
   const stroke = 0.17 * height;
-  const gap = 0.25 * height; // espace entre deux lettres
+  const gap = 0.45 * height; // espace entre deux lettres, large comme sur la façade
   const shapes = [];
   let x = 0;
   for (const ch of text.toUpperCase()) {
