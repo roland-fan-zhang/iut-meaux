@@ -267,9 +267,10 @@ export function buildWorld(site, extras) {
     const de = (e2 - e1) / len, dn = (n2 - n1) / len;
     const oe = dn, on = -de; // normale extérieure (contour en sens trigo)
     const at = (u) => [e1 + de * u + oe * 0.05, n1 + dn * u + on * 0.05];
-    for (const [u0, u1, y0, y1] of fw.windows) {
+    for (const [u0, u1, y0, y1, paneCount] of fw.windows) {
       const width = u1 - u0;
-      const panes = Math.max(1, Math.round(width / bayFor(glassStyle)));
+      // Nombre de vitres : 5e valeur facultative (1 = une seule grande vitre), sinon selon la largeur.
+      const panes = paneCount ?? Math.max(1, Math.round(width / bayFor(glassStyle)));
       const start = { aBid: index, aHeight: b.h, aU: 0, aBay: width / panes, aWall: 1, aStyle: glassStyle };
       const end = { ...start, aU: width };
       const [ax, an] = at(u0), [bx, bn] = at(u1);

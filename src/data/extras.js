@@ -87,7 +87,7 @@ export const EXTRAS = {
   ],
 
   // Fenêtres relevées sur la photo de la façade nord du bâtiment en béton (vue depuis le parking).
-  // wall : extrémités du mur dans le sens du contour IGN ; chaque fenêtre = [u0, u1, y0, y1] en mètres,
+  // wall : extrémités du mur dans le sens du contour IGN ; chaque fenêtre = [u0, u1, y0, y1(, vitres)] en mètres,
   // u mesuré le long du mur depuis son premier point, y depuis le sol.
   facadeWindows: [
     {
@@ -108,12 +108,12 @@ export const EXTRAS = {
       windows: [[0.1, 3.7, 0.3, 5.0]],
     },
     {
-      // Passerelle, face sud (côté entrée) : deux grandes fenêtres côté navire, une par étage.
+      // Passerelle, face sud (côté entrée) : deux grandes baies d'un seul tenant, alignées, une par étage.
       building: 'BATIMENT0000002498210998',
       wall: [[2.24, -25.44], [10.36, -24.48]],
       windows: [
-        [3.0, 7.4, 8.3, 10.9],
-        [2.7, 6.5, 12.0, 14.3],
+        [3.0, 7.4, 8.3, 10.9, 1],
+        [3.0, 7.4, 12.0, 14.3, 1],
       ],
     },
     {
