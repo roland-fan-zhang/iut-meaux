@@ -47,7 +47,6 @@ export const CONTENU = {
   formations: {
     titre: 'Formations sur le site de Meaux',
     intro: "Trois Bachelors universitaires de technologie (BUT), en trois ans après le bac.",
-    scan: 'Touchez une formation pour afficher son QR code.',
     titreQr: 'Fiche formation', // en-tête de la fenêtre du QR code, après le sigle
     // lien : fiche de la formation sur formations.univ-gustave-eiffel.fr, affichée en QR code
     // en grand au centre de l'écran quand on touche la formation.
