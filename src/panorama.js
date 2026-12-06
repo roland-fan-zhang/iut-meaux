@@ -56,7 +56,17 @@ export const PANORAMAS = {
     pitch: -0.05,
     fov: 85, // depuis les gradins, face à l'écran
     // Flèche sur la porte de sortie en haut des gradins, celle au panneau sens interdit (x ≈ 1755 px, y ≈ 452 px).
-    liens: [{ vers: 'hall', yaw: 2.37, pitch: -0.15, texte: 'Revenir au hall', titre: "Hall d'accueil" }],
+    // En revenant, on voit le hall en grand : le poteau blanc, la colonne ronde et les distributeurs.
+    liens: [
+      {
+        vers: 'hall',
+        yaw: 2.37,
+        pitch: -0.15,
+        texte: 'Revenir au hall',
+        titre: "Hall d'accueil",
+        arrivee: { yaw: -0.32, pitch: 0.02 },
+      },
+    ],
   },
   amphiBossuet: { url: amphiBossuetUrl, width: 2000, yaw: 0.75, pitch: -0.05, fov: 85 }, // depuis les gradins, face à l'écran
 };
