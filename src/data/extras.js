@@ -102,7 +102,7 @@ export const EXTRAS = {
       thickness: 0.3, // murs et dalles
       openings: [
         { s0: 0.5, s1: 11.0, railing: true }, // côté est : balcon couvert, du plancher au toit
-        { s0: 18.0, s1: 31.2, y0: 12.2, y1: 13.8 }, // côté ouest : longue fente jusqu'au bâtiment
+        { s0: 18.0, s1: 31.2, y0: 12.2, y1: 13.1 }, // côté ouest : longue fente jusqu'au bâtiment
       ],
       skirts: [{ s0: 15.3, s1: 31.2, bottom: 10.4 }], // côté ouest : le mur descend sous le plancher
       columns: [7.0, 12.5, 19.5, 27.5], // poteaux sous l'étage
