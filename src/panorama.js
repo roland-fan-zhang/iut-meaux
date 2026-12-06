@@ -49,7 +49,15 @@ export const PANORAMAS = {
     // Flèche sur la porte double (x ≈ 1480 px, y ≈ 515 px dans la photo).
     liens: [{ vers: 'hall', yaw: 1.5, pitch: 0.05, texte: 'Entrer dans le hall', titre: "Hall d'accueil" }],
   },
-  amphiLuxembourg: { url: amphiLuxembourgUrl, width: 2000, yaw: 0, pitch: -0.05, fov: 85 }, // depuis les gradins, face à l'écran
+  amphiLuxembourg: {
+    url: amphiLuxembourgUrl,
+    width: 2000,
+    yaw: 0,
+    pitch: -0.05,
+    fov: 85, // depuis les gradins, face à l'écran
+    // Flèche sur la porte de sortie en haut des gradins, celle au panneau sens interdit (x ≈ 1755 px, y ≈ 452 px).
+    liens: [{ vers: 'hall', yaw: 2.37, pitch: -0.15, texte: 'Revenir au hall', titre: "Hall d'accueil" }],
+  },
   amphiBossuet: { url: amphiBossuetUrl, width: 2000, yaw: 0.75, pitch: -0.05, fov: 85 }, // depuis les gradins, face à l'écran
 };
 
