@@ -11,9 +11,10 @@ export const CONTENU = {
       panorama: { image: 'hall', bouton: 'Le hall en 360°', titre: "Hall d'accueil" },
       description:
         "Le grand bâtiment en forme de navire, ouvert en 1992, dont la pointe s'avance vers la rue Jablinot. Une passerelle le relie au bâtiment ouest.",
+      // Un point peut ouvrir une vue à 360° : { texte, panorama: { image, titre } } (bouton dans la liste).
       points: [
         'Amphi Bossuet',
-        'Amphi Luxembourg',
+        { texte: 'Amphi Luxembourg', panorama: { image: 'amphiLuxembourg', titre: 'Amphi Luxembourg' } },
         'Salles informatiques',
         'Associations étudiantes',
         'Accès PMR et ascenseur',
