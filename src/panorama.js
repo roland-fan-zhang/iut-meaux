@@ -38,6 +38,8 @@ export const PANORAMAS = {
         texte: 'Amphithéâtre Luxembourg',
         titre: 'Amphithéâtre Luxembourg',
       },
+      // Flèche dans le passage derrière le poteau blanc, à gauche de la colonne ronde (x ≈ 881 px, y ≈ 520 px).
+      { vers: 'amphiBossuet', yaw: -0.375, pitch: 0.06, texte: 'Amphithéâtre Bossuet', titre: 'Amphithéâtre Bossuet' },
     ],
   },
   entree: {
