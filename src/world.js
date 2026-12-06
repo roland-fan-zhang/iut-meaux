@@ -605,6 +605,8 @@ function createRaisedLetters({ text, wall, from, width, bottom, height, relief =
   for (const ch of text.toUpperCase()) {
     const glyph = RAISED_GLYPHS[ch];
     if (!glyph) continue; // lettre non dessinée
+    // La barre du T déborde de sa tige : on la rapproche de la lettre précédente pour un espacement régulier à l’œil.
+    if (ch === 'T' && x > 0) x -= 0.2 * height;
     const g = glyph(x, height, stroke);
     shapes.push(...g.shapes);
     x += g.width + gap;
