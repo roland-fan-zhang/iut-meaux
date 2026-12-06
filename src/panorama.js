@@ -12,7 +12,14 @@ import amphiBossuetUrl from './assets/amphi-bossuet-360.jpg';
 // vers : vue d'arrivée, texte : étiquette de la flèche, titre : titre affiché à l'arrivée.
 // Depuis un point (x, y) de la photo en pixels : yaw = (x / largeur − 0,5) × 2π ; pitch = (y / hauteur − 0,5) × π.
 export const PANORAMAS = {
-  hall: { url: hallUrl, width: 2000, yaw: 0.35, pitch: 0 }, // colonne, distributeurs et banque d'accueil
+  hall: {
+    url: hallUrl,
+    width: 2000,
+    yaw: 0.35,
+    pitch: 0, // colonne, distributeurs et banque d'accueil
+    // Flèche sur la porte double vitrée, à gauche du gros poteau (x ≈ 318 px, y ≈ 527 px dans la photo).
+    liens: [{ vers: 'entree', yaw: -2.14, pitch: 0.08, texte: "Revenir à l'entrée", titre: 'Entrée principale' }],
+  },
   entree: {
     url: entreeUrl,
     width: 2000,
