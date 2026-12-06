@@ -70,7 +70,25 @@ export const PANORAMAS = {
       },
     ],
   },
-  amphiBossuet: { url: amphiBossuetUrl, width: 2000, yaw: 0.75, pitch: -0.05, fov: 85 }, // depuis les gradins, face à l'écran
+  amphiBossuet: {
+    url: amphiBossuetUrl,
+    width: 2000,
+    yaw: 0.75,
+    pitch: -0.05,
+    fov: 85, // depuis les gradins, face à l'écran
+    // Flèche sur la porte de sortie en haut des gradins, celle au hublot (x ≈ 432 px, y ≈ 450 px).
+    // En revenant, on voit le hall côté panneaux d'affichage et passage vers l'amphithéâtre Luxembourg.
+    liens: [
+      {
+        vers: 'hall',
+        yaw: -1.78,
+        pitch: -0.16,
+        texte: 'Revenir au hall',
+        titre: "Hall d'accueil",
+        arrivee: { yaw: 3.07, pitch: 0.01 },
+      },
+    ],
+  },
 };
 
 const DEG = Math.PI / 180;
