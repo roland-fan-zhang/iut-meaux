@@ -124,9 +124,10 @@ export const EXTRAS = {
     // Rue Jablinot : grille blanche de la pointe du navire au bâtiment voisin, droite, parallèle à la
     // façade nord du navire ; elle ferme la cour de service (d'après photo).
     { line: [[15.56, 33.8], [38.6, 35.26]], height: 1.8 },
-    // Cour est : portail blanc vers la cour de service (poteaux et lisses, sans barreaux),
-    // muret de béton surmonté d'une grille au sud.
-    { line: [[27.41, -1.5], [40.76, -1.5]], height: 1.2, bars: false },
+    // Cour est : portail blanc vers la cour de service (poteaux et lisses, sans barreaux), ouvert
+    // sur 2,2 m côté navire pour le passage ; muret de béton surmonté d'une grille au sud.
+    { line: [[27.41, -1.5], [30.1, -1.5]], height: 1.2, bars: false },
+    { line: [[32.3, -1.5], [40.76, -1.5]], height: 1.2, bars: false },
     { line: [[28.13, -38.5], [42.94, -38.5]], height: 1.1, wall: 0.5 },
   ],
 
