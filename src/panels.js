@@ -32,6 +32,10 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
   const entranceLabel = document.getElementById('entrance-label');
   const entranceTag = entranceLabel.querySelector('.label-tag');
   const entranceName = entranceLabel.querySelector('.label-name');
+  // Bouton 360° à gauche de l'étiquette : seul élément touchable de l'étiquette.
+  const entrance360 = document.getElementById('entrance-360');
+  entrance360.innerHTML = icon('vue360');
+  entrance360.addEventListener('click', () => onPanorama?.(entrance360.dataset.panorama, entrance360.dataset.label));
   const qrOverlay = document.getElementById('qr-overlay');
   const startLabel = document.getElementById('start-label');
   const startName = document.getElementById('start-label-name');
@@ -195,11 +199,16 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
     },
 
     /** withTag : pastille « Arrivée » quand un itinéraire mène à l'entrée. */
-    placeEntranceLabel(x, y, visible, withTag = true, name = 'Entrée principale') {
+    placeEntranceLabel(x, y, visible, withTag = true, name = 'Entrée principale', panorama = null) {
       entranceLabel.hidden = !visible;
       if (!visible) return;
       entranceTag.hidden = !withTag;
       if (entranceName.textContent !== name) entranceName.textContent = name;
+      entrance360.hidden = !panorama;
+      if (panorama && entrance360.dataset.panorama !== panorama) {
+        entrance360.dataset.panorama = panorama;
+        entrance360.dataset.label = name;
+      }
       entranceLabel.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     },
 

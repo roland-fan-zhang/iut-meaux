@@ -73,7 +73,8 @@ export const EXTRAS = {
   // Entrées : point sur la façade (le mur IUT le plus proche est retrouvé automatiquement),
   // largeur et hauteur des portes. Entrée principale :
   // façade ouest du navire, juste au sud de la passerelle.
-  entrances: [{ name: 'Entrée principale', at: [10.4, -28.5], width: 4.0, height: 3.0 }],
+  // panorama : vue à 360° ouverte par le bouton de l'étiquette (clé de src/panorama.js).
+  entrances: [{ name: 'Entrée principale', at: [10.4, -28.5], width: 4.0, height: 3.0, panorama: 'entree' }],
 
   // Grillage du parking : le long de la rue Jablinot (de l'entrée, au nord-ouest, jusqu'au parvis),
   // puis clôture blanche à barreaudage le long du parvis.

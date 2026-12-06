@@ -300,7 +300,7 @@ function updateEntranceLabel() {
   if (!anchor) return panels.placeEntranceLabel(0, 0, false);
   anchor.project(camera);
   const visible = anchor.z < 1 && Math.abs(anchor.x) < 1.05 && Math.abs(anchor.y) < 1.05;
-  panels.placeEntranceLabel(((anchor.x + 1) / 2) * window.innerWidth, ((1 - anchor.y) / 2) * window.innerHeight, visible, Boolean(itineraries.current), itineraries.markerName);
+  panels.placeEntranceLabel(((anchor.x + 1) / 2) * window.innerWidth, ((1 - anchor.y) / 2) * window.innerHeight, visible, Boolean(itineraries.current), itineraries.markerName, itineraries.markerPanorama);
 }
 
 function updateLabel() {

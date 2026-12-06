@@ -1,11 +1,14 @@
 import Marzipano from 'marzipano';
 import hallUrl from './assets/hall-360.jpg';
+import entreeUrl from './assets/entree-360.jpg';
 
 // Vues à 360° (photos équirectangulaires 2:1), affichées en plein écran avec Marzipano :
 // on regarde autour en glissant, on zoome en pinçant, et la vue tourne seule quand personne ne touche.
-// yaw / pitch : direction regardée à l'ouverture (radians ; yaw 0 = milieu de la photo, + vers la droite).
+// yaw / pitch : direction regardée à l'ouverture (radians ; yaw 0 = milieu de la photo, + vers la droite) ;
+// fov : champ vertical à l'ouverture, en degrés (75 par défaut).
 export const PANORAMAS = {
   hall: { url: hallUrl, width: 2000, yaw: 0.35, pitch: 0 }, // colonne, distributeurs et banque d'accueil
+  entree: { url: entreeUrl, width: 2000, yaw: 1.2, pitch: 0.14, fov: 85 }, // face aux portes, sous l'enseigne de l'IUT
 };
 
 const DEG = Math.PI / 180;
@@ -47,7 +50,8 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
         Marzipano.RectilinearView.limit.hfov(35 * DEG, 140 * DEG),
         Marzipano.RectilinearView.limit.pitch(-80 * DEG, 80 * DEG),
       );
-      const view = new Marzipano.RectilinearView({ yaw: pano.yaw, pitch: pano.pitch, fov: 75 * DEG }, limiter);
+      const fov = (pano.fov ?? 75) * DEG;
+      const view = new Marzipano.RectilinearView({ yaw: pano.yaw, pitch: pano.pitch, fov }, limiter);
       currentView = view;
       const scene = viewer.createScene({
         source: Marzipano.ImageUrlSource.fromString(pano.url),
@@ -57,7 +61,7 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
       });
       scene.switchTo({ transitionDuration: 0 });
       // Sans contact pendant 4 s, la vue tourne lentement, comme une visite guidée.
-      viewer.setIdleMovement(4000, Marzipano.autorotate({ yawSpeed: 0.05, targetPitch: 0, targetFov: 75 * DEG }));
+      viewer.setIdleMovement(4000, Marzipano.autorotate({ yawSpeed: 0.05, targetPitch: 0, targetFov: fov }));
       onOpen?.();
     },
 

@@ -125,6 +125,33 @@ body {
   display: none;
 }
 
+/* Bouton 360° à gauche d'une étiquette (« Entrée principale ») : seul élément touchable de l'étiquette. */
+.label-360 {
+  font: inherit; /* un bouton n'hérite pas de la taille de texte : les em suivent l'étiquette */
+  display: grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  margin: -0.3em 0 -0.3em -0.65em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.label-360[hidden] {
+  display: none;
+}
+
+.label-360 svg {
+  width: 64%;
+  height: 64%;
+}
+
 .label-name {
   font-weight: 600;
 }

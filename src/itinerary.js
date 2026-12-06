@@ -247,6 +247,11 @@ export function createItineraries(scene, extras, entrance) {
       return marker;
     },
 
+    /** Vue à 360° du lieu désigné par le repère (clé de src/panorama.js), s'il y en a une. */
+    get markerPanorama() {
+      return place ? place.panorama ?? null : extras.entrances?.[0]?.panorama ?? null;
+    },
+
     /** Nom affiché sur l'étiquette du repère. */
     get markerName() {
       return place ? place.name : 'Entrée principale';
