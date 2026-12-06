@@ -30,6 +30,14 @@ export const PANORAMAS = {
         titre: 'Entrée principale',
         arrivee: { yaw: -1.63, pitch: -0.035 },
       },
+      // Flèche dans le passage derrière les panneaux d'affichage, à droite de la poubelle (x ≈ 99 px, y ≈ 528 px).
+      {
+        vers: 'amphiLuxembourg',
+        yaw: -2.83,
+        pitch: 0.09,
+        texte: "Aller à l'amphithéâtre Luxembourg",
+        titre: 'Amphithéâtre Luxembourg',
+      },
     ],
   },
   entree: {
@@ -81,9 +89,7 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
     });
     scenes[key] = scene;
     for (const link of pano.liens ?? []) {
-      if (!PANORAMAS[link.vers]) continue;
-      scene.hotspotContainer().createHotspot(linkHotspot(link), { yaw: link.yaw, pitch: link.pitch });
-      sceneFor(link.vers); // vue d'arrivée chargée à l'avance : pas d'écran noir pendant le fondu
+      if (PANORAMAS[link.vers]) scene.hotspotContainer().createHotspot(linkHotspot(link), { yaw: link.yaw, pitch: link.pitch });
     }
     return scene;
   }
@@ -119,6 +125,8 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
     title.textContent = label;
     // Sans contact pendant 4 s, la vue tourne lentement, comme une visite guidée.
     viewer.setIdleMovement(4000, Marzipano.autorotate({ yawSpeed: 0.05, targetPitch: 0, targetFov: fov }));
+    // Vues où mènent les flèches chargées à l'avance : pas d'écran noir pendant le fondu.
+    for (const link of pano.liens ?? []) if (PANORAMAS[link.vers]) sceneFor(link.vers);
   }
 
   /** La vue suivante apparaît en fondu par-dessus la vue actuelle, qui ne bouge pas. */
