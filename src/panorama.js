@@ -9,7 +9,8 @@ import amphiBossuetUrl from './assets/amphi-bossuet-360.jpg';
 // yaw / pitch : direction regardée à l'ouverture (radians ; yaw 0 = milieu de la photo, + vers la droite,
 // pitch + vers le bas) ; fov : champ vertical à l'ouverture, en degrés (75 par défaut).
 // liens : flèches posées dans la photo pour passer à une autre vue ; yaw / pitch : position de la flèche,
-// vers : vue d'arrivée, texte : étiquette de la flèche, titre : titre affiché à l'arrivée.
+// vers : vue d'arrivée, texte : étiquette de la flèche, titre : titre affiché à l'arrivée,
+// arrivee : direction regardée en arrivant par cette flèche ({ yaw, pitch, fov } ; sinon celle d'ouverture).
 // Depuis un point (x, y) de la photo en pixels : yaw = (x / largeur − 0,5) × 2π ; pitch = (y / hauteur − 0,5) × π.
 export const PANORAMAS = {
   hall: {
@@ -19,7 +20,17 @@ export const PANORAMAS = {
     pitch: 0,
     fov: 98, // face à la banque d'accueil, l'écran au-dessus, vue large
     // Flèche sur la porte double vitrée, à gauche du gros poteau (x ≈ 318 px, y ≈ 527 px dans la photo).
-    liens: [{ vers: 'entree', yaw: -2.14, pitch: 0.08, texte: "Revenir à l'entrée", titre: 'Entrée principale' }],
+    // En sortant, on regarde l'allée qui longe le bâtiment de béton, dos aux portes.
+    liens: [
+      {
+        vers: 'entree',
+        yaw: -2.14,
+        pitch: 0.08,
+        texte: "Revenir à l'entrée",
+        titre: 'Entrée principale',
+        arrivee: { yaw: -1.63, pitch: -0.035 },
+      },
+    ],
   },
   entree: {
     url: entreeUrl,
@@ -93,12 +104,16 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
     return el;
   }
 
-  /** Affiche la vue `key`, face à sa direction d'ouverture (en fondu sur `transitionDuration` ms). */
-  function show(key, label, transitionDuration = 0, done) {
+  /**
+   * Affiche la vue `key`, face à `start` ({ yaw, pitch, fov }, par défaut sa direction d'ouverture),
+   * en fondu sur `transitionDuration` ms.
+   */
+  function show(key, label, { start, transitionDuration = 0, done } = {}) {
     const pano = PANORAMAS[key];
     const scene = sceneFor(key);
-    const fov = (pano.fov ?? 75) * DEG;
-    scene.view().setParameters({ yaw: pano.yaw, pitch: pano.pitch, fov });
+    const { yaw, pitch, fov: fovDeg = pano.fov ?? 75 } = start ?? pano;
+    const fov = fovDeg * DEG;
+    scene.view().setParameters({ yaw, pitch, fov });
     scene.switchTo({ transitionDuration }, done);
     currentView = scene.view();
     title.textContent = label;
@@ -110,7 +125,7 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
   function follow(link) {
     if (moving || !viewer) return;
     moving = true;
-    show(link.vers, link.titre, 700, () => (moving = false));
+    show(link.vers, link.titre, { start: link.arrivee, transitionDuration: 700, done: () => (moving = false) });
   }
 
   const api = {
