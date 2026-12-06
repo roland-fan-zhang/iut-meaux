@@ -89,9 +89,10 @@ export const EXTRAS = {
     {
       building: 'BATIMENT0000000336688541',
       outline: [[16.44, 18.86], [15.54, 34.16], [14.34, 29.36], [13.54, 25.96], [12.24, 18.66]], // base est → proue → base ouest
+      // Terrasse et balcon calés sur les étages de la façade vitrée (8 m et 11,5 m, voir CONFIG.facades).
       podium: 7.8, // dessus du socle = terrasse
       railing: 1.0,
-      floor: 10.8, // dessous du plancher de l'étage
+      floor: 11.3, // dessous du plancher de l'étage (dessus à 11,6 m)
       thickness: 0.3, // murs et dalles
       openings: [
         { s0: 0.5, s1: 11.0, railing: true }, // côté est : balcon couvert, du plancher au toit
