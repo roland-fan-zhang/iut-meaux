@@ -80,6 +80,23 @@ export const EXTRAS = {
   // puis clôture blanche à barreaudage le long du parvis.
   fences: [{ line: [[-31.5, 35.0], [-1.2, 35.0], [-1.2, -8.5]], height: 1.2 }],
 
+  // Pointe du navire (« pique ») : en réalité une coque de béton creuse (d'après photos). Le volume plein
+  // s'arrête à la base de la pointe ; dessus, un socle plein porte une terrasse avec garde-corps, puis
+  // une lame mince fait le tour de la proue, ouverte entre la terrasse et la lame (on voit la façade
+  // vitrée en retrait), avec une grande ouverture côté ouest. s = distance le long du contour (m).
+  hollowTips: [
+    {
+      building: 'BATIMENT0000000336688541',
+      outline: [[16.44, 18.86], [15.54, 34.16], [14.34, 29.36], [13.54, 25.96], [12.24, 18.66]], // base est → proue → base ouest
+      podium: 6.6, // dessus du socle = terrasse
+      railing: 1.0,
+      blade: [10.8, 15.9], // lame haute : bas, haut
+      thickness: 0.3,
+      openings: [{ s0: 18.0, s1: 23.4, y0: 12.2, y1: 14.6 }], // grande ouverture dans la lame, côté ouest
+      columns: [7.0, 12.5, 19.5, 27.5], // poteaux sous la lame
+    },
+  ],
+
   // Repères montrés avec certaines vues (anneau qui pulse + étiquette), voir `place` dans CONFIG.views.
   places: [
     // Ouverture du grillage au coin nord-ouest du parking, sur la rue Jablinot (entrée et sortie).

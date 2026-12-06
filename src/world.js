@@ -9,6 +9,7 @@ import {
   addBuilding,
   addHull,
   addBox,
+  addPrism,
   addOrientedBox,
   addRailing,
   addRibbon,
@@ -230,8 +231,14 @@ export function buildWorld(site, extras) {
     const joinRings = (cfg?.joinTo ?? []).flatMap(
       (id) => site.buildings.find((other) => other.id === id)?.polys.map((poly) => poly[0]) ?? [],
     );
+    // Pointe creuse : ses sommets sont retirés du contour, le volume plein s'arrête à sa base.
+    const tip = (extras.hollowTips ?? []).find((t) => t.building === b.id);
+    const tipInside = tip ? tip.outline.slice(1, -1) : [];
     for (const source of b.polys) {
-      const poly = joinRings.length ? [joinOutline(source[0], joinRings), ...source.slice(1)] : source;
+      let outer = source[0];
+      if (tipInside.length) outer = outer.filter(([e, n]) => !tipInside.some(([te, tn]) => Math.hypot(te - e, tn - n) < 0.05));
+      if (joinRings.length) outer = joinOutline(outer, joinRings);
+      const poly = [outer, ...source.slice(1)];
       addBuilding(builder, poly, b.h, {
         bid: index,
         styleFor,
@@ -309,6 +316,15 @@ export function buildWorld(site, extras) {
     }
   }
 
+  for (const tip of extras.hollowTips ?? []) {
+    const index = site.buildings.findIndex((b) => b.id === tip.building);
+    if (index < 0) continue;
+    const b = site.buildings[index];
+    const cfg = iutConfig[b.id];
+    const builder = builderFor(cfg ? cfg.tone || 'iut' : 'neighbor');
+    addHollowTip(builder, tip, { aBid: index, aHeight: b.h, aU: 0, aBay: 1, aWall: 0, aStyle: 0 });
+  }
+
   const tones = { iut: C.iut, concrete: C.concrete, neighbor: C.neighbor };
   const buildingMeshes = [];
   for (const [tone, builder] of builders) {
@@ -379,6 +395,60 @@ function joinOutline(ring, wallRings, maxGap = 1.5, overlap = 0.15) {
     const k = (wall.d + overlap) / wall.d;
     return [p[0] + (wall.point[0] - p[0]) * k, p[1] + (wall.point[1] - p[1]) * k];
   });
+}
+
+/**
+ * Pointe creuse (proue du navire) : socle plein jusqu'à la terrasse, garde-corps au bord, lame haute
+ * mince le long du contour (découpée autour des ouvertures), poteaux entre la terrasse et la lame.
+ * Le contour va de la base est à la base ouest en passant par la proue (sens trigo : intérieur à gauche).
+ */
+function addHollowTip(builder, { outline, podium, railing, blade, thickness, openings = [], columns = [] }, extra) {
+  const t = thickness;
+  // Socle : toute l'emprise de la pointe, fermée par sa base.
+  addPrism(builder, outline, 0, podium, extra);
+
+  const cum = [0];
+  for (let i = 1; i < outline.length; i++) cum.push(cum[i - 1] + Math.hypot(outline[i][0] - outline[i - 1][0], outline[i][1] - outline[i - 1][1]));
+  const frame = (s) => {
+    let i = 0;
+    while (i < outline.length - 2 && s > cum[i + 1]) i++;
+    const [ae, an] = outline[i], [be, bn] = outline[i + 1];
+    const len = cum[i + 1] - cum[i] || 1;
+    const k = (s - cum[i]) / len;
+    const de = (be - ae) / len, dn = (bn - an) / len;
+    return { p: [ae + (be - ae) * k, an + (bn - an) * k], dir: [de, dn], inward: [-dn, de] };
+  };
+  const inside = (s, d) => {
+    const { p, inward } = frame(s);
+    return [p[0] + inward[0] * d, p[1] + inward[1] * d];
+  };
+
+  // Garde-corps de la terrasse, juste à l'intérieur du bord.
+  const edge = [];
+  for (let i = 0; i < outline.length; i++) edge.push(inside(Math.min(Math.max(cum[i], 0.01), cum[cum.length - 1] - 0.01), t / 2));
+  addRailing(builder, edge, railing, podium, extra, 0.25);
+
+  // Lame haute : un morceau de mur mince par tronçon, coupé aux bords des ouvertures.
+  for (let i = 0; i < outline.length - 1; i++) {
+    const cuts = [cum[i], cum[i + 1]];
+    for (const o of openings) for (const s of [o.s0, o.s1]) if (s > cum[i] && s < cum[i + 1]) cuts.push(s);
+    cuts.sort((a, b) => a - b);
+    for (let k = 0; k < cuts.length - 1; k++) {
+      const s0 = cuts[k], s1 = cuts[k + 1];
+      if (s1 - s0 < 0.01) continue;
+      const mid = (s0 + s1) / 2;
+      const hole = openings.find((o) => mid > o.s0 && mid < o.s1);
+      const bands = hole ? [[blade[0], hole.y0], [hole.y1, blade[1]]] : [blade];
+      const { dir } = frame(mid);
+      for (const [y0, y1] of bands) addOrientedBox(builder, inside(mid, t / 2), dir, (s1 - s0) / 2, t / 2, y0, y1 - y0, extra);
+    }
+  }
+
+  // Poteaux entre la terrasse et la lame.
+  for (const s of columns) {
+    const [ce, cn] = inside(s, t / 2);
+    addBox(builder, [ce - 0.17, cn - 0.17, ce + 0.17, cn + 0.17], podium, blade[0] - podium, extra);
+  }
 }
 
 /** Point le plus proche sur les murs (anneaux en sens trigo), avec la direction du mur. */

@@ -110,13 +110,11 @@ export const CONFIG = {
       tone: 'iut',
       parapet: 0.9,
       rules: [
-        // La pointe (« pique », au nord de y = 18,5 et à l'ouest de x = 17) est un voile de béton
-        // aveugle ; le socle en coque continue jusqu'au bout côté parvis (d'après photo).
-        { northOf: 18.5, westOf: 17, facing: 'west', facade: 'aucune', hull: true },
-        { northOf: 18.5, westOf: 17, facade: 'aucune' },
+        // La pointe (« pique ») est creuse : elle est construite à part (extras.hollowTips).
         // Façade nord à côté de la pointe (côté rue Jablinot) : enduit blanc, deux fenêtres par étage,
         // relevées sur photo (extras.facadeWindows).
         { near: [21.8, 24.8, 3], facing: 'north', facade: 'aucune' },
+        // Ailleurs au nord : verrière, y compris au fond de la pointe creuse, en retrait derrière la terrasse.
         { northOf: 17, facade: 'verriere' },
         { facing: 'west', northOf: -19.5, facade: 'coque', hull: true },
       ],
