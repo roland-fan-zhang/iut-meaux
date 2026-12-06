@@ -377,7 +377,7 @@ export function buildWorld(site, extras) {
   addMesh(fences, siteMaterial(C.fence, { roughness: 0.6 }), { castShadow: true, name: 'clôtures' });
 
   // --- Enseignes ----------------------------------------------------------------------
-  for (const s of extras.signs ?? []) group.add(createSign(s));
+  for (const s of extras.signs ?? []) group.add(s.text ? createRaisedLetters(s) : createSign(s));
 
   // --- Arbres et lampadaires ---------------------------------------------------------
   addTrees(group, extras.trees ?? []);
@@ -523,11 +523,8 @@ function ruleMatches(rule, [e, n], [ne, nn]) {
   return true;
 }
 
-/**
- * Enseigne en lettres sur une façade (texture dessinée à la volée, sans fichier) :
- * lignes à initiales le long d'une barre (lines) ou mot seul en capitales espacées (text).
- */
-function createSign({ lines, text, wall, from, width, bottom, height }) {
+/** Enseigne en lettres claires sur une façade (texture dessinée à la volée, sans fichier). */
+function createSign({ lines, wall, from, width, bottom, height }) {
   const [[e1, n1], [e2, n2]] = wall;
   const len = Math.hypot(e2 - e1, n2 - n1);
   const de = (e2 - e1) / len, dn = (n2 - n1) / len;
@@ -542,8 +539,7 @@ function createSign({ lines, text, wall, from, width, bottom, height }) {
   canvas.height = Math.round(height * scale);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = CONFIG.colors.sign;
-  if (text) drawSignWord(ctx, canvas, text);
-  else drawSignLines(ctx, canvas, lines, scale);
+  drawSignLines(ctx, canvas, lines, scale);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
@@ -563,24 +559,74 @@ function createSign({ lines, text, wall, from, width, bottom, height }) {
   return mesh;
 }
 
-/** Mot seul (« IUT » en haut de la proue) : capitales espacées, centrées, sur 80 % de la hauteur. */
-function drawSignWord(ctx, canvas, text) {
-  const layout = (size) => {
-    ctx.font = `700 ${Math.round(size)}px "Segoe UI", Roboto, Arial, sans-serif`;
-    const widths = [...text].map((ch) => ctx.measureText(ch).width);
-    const m = ctx.measureText(text);
-    const spacing = size * 0.25;
-    const total = widths.reduce((t, w) => t + w, 0) + spacing * (widths.length - 1);
-    return { widths, spacing, total, asc: m.actualBoundingBoxAscent, desc: m.actualBoundingBoxDescent };
-  };
-  const probe = layout(100);
-  const l = layout(100 * Math.min((canvas.height * 0.8) / (probe.asc + probe.desc), (canvas.width * 0.96) / probe.total));
-  const baseline = (canvas.height + l.asc - l.desc) / 2;
-  let x = (canvas.width - l.total) / 2;
-  [...text].forEach((ch, i) => {
-    ctx.fillText(ch, x, baseline);
-    x += l.widths[i] + l.spacing;
+const polygonShape = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+
+// Lettres bâton des mots en relief (seulement les capitales utilisées sur le site), en mètres :
+// posées sur la ligne de base à partir de x0 ; h = hauteur des lettres, t = épaisseur du trait.
+const RAISED_GLYPHS = {
+  I: (x0, h, t) => ({ width: t, shapes: [polygonShape([[x0, 0], [x0 + t, 0], [x0 + t, h], [x0, h]])] }),
+  T: (x0, h, t) => {
+    const w = 0.62 * h, a = x0 + (w - t) / 2, b = a + t;
+    const outline = [[a, 0], [b, 0], [b, h - t], [x0 + w, h - t], [x0 + w, h], [x0, h], [x0, h - t], [a, h - t]];
+    return { width: w, shapes: [polygonShape(outline)] };
+  },
+  U: (x0, h, t) => {
+    const w = 0.66 * h, r = w / 2;
+    const s = new THREE.Shape();
+    s.moveTo(x0, h);
+    s.lineTo(x0, r);
+    s.absarc(x0 + r, r, r, Math.PI, 2 * Math.PI, false); // fond arrondi, bord extérieur
+    s.lineTo(x0 + w, h);
+    s.lineTo(x0 + w - t, h);
+    s.lineTo(x0 + w - t, r);
+    s.absarc(x0 + r, r, r - t, 2 * Math.PI, Math.PI, true); // bord intérieur
+    s.lineTo(x0 + t, h);
+    s.closePath();
+    return { width: w, shapes: [s] };
+  },
+  ' ': (x0, h) => ({ width: 0.4 * h, shapes: [] }),
+};
+
+/**
+ * Mot en lettres en relief sur une façade (« IUT » en haut de la proue) : lettres bâton extrudées de
+ * `relief` m, centrées dans la zone [from, from + width] du mur, de `bottom` à `bottom + height`.
+ */
+function createRaisedLetters({ text, wall, from, width, bottom, height, relief = 0.08 }) {
+  const [[e1, n1], [e2, n2]] = wall;
+  const len = Math.hypot(e2 - e1, n2 - n1);
+  const de = (e2 - e1) / len, dn = (n2 - n1) / len;
+  const ne = dn, nn = -de; // normale extérieure (anneau en sens trigo)
+  const stroke = 0.17 * height;
+  const gap = 0.25 * height; // espace entre deux lettres
+  const shapes = [];
+  let x = 0;
+  for (const ch of text.toUpperCase()) {
+    const glyph = RAISED_GLYPHS[ch];
+    if (!glyph) continue; // lettre non dessinée
+    const g = glyph(x, height, stroke);
+    shapes.push(...g.shapes);
+    x += g.width + gap;
+  }
+  const wordWidth = Math.max(x - gap, 0.01);
+  const geometry = new THREE.ExtrudeGeometry(shapes, { depth: relief, bevelEnabled: false, curveSegments: 16 });
+  geometry.translate(-wordWidth / 2, 0, 0);
+  const k = Math.min(1, width / wordWidth); // le mot doit tenir dans la largeur prévue
+  geometry.scale(k, k, 1);
+
+  const s = from + width / 2;
+  const material = siteMaterial(CONFIG.colors.sign, {
+    roughness: 0.5,
+    emissive: CONFIG.colors.sign,
+    emissiveIntensity: CONFIG.colors.signGlow ?? 0,
   });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(e1 + de * s + ne * 0.01, bottom, -(n1 + dn * s + nn * 0.01));
+  mesh.rotation.y = Math.atan2(ne, -nn);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.customDepthMaterial = siteDepthMaterial();
+  mesh.name = 'enseigne';
+  return mesh;
 }
 
 /** Lignes à droite d'une barre verticale, initiales agrandies (enseigne « Institut universitaire de technologie »). */
