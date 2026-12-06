@@ -15,8 +15,9 @@ export const PANORAMAS = {
   hall: {
     url: hallUrl,
     width: 2000,
-    yaw: 0.35,
-    pitch: 0, // colonne, distributeurs et banque d'accueil
+    yaw: 1.56,
+    pitch: 0,
+    fov: 98, // face à la banque d'accueil, l'écran au-dessus, vue large
     // Flèche sur la porte double vitrée, à gauche du gros poteau (x ≈ 318 px, y ≈ 527 px dans la photo).
     liens: [{ vers: 'entree', yaw: -2.14, pitch: 0.08, texte: "Revenir à l'entrée", titre: 'Entrée principale' }],
   },
