@@ -114,6 +114,9 @@ export const CONFIG = {
         // aveugle ; le socle en coque continue jusqu'au bout côté parvis (d'après photo).
         { northOf: 18.5, westOf: 17, facing: 'west', facade: 'aucune', hull: true },
         { northOf: 18.5, westOf: 17, facade: 'aucune' },
+        // Façade nord à côté de la pointe (côté rue Jablinot) : enduit blanc, deux fenêtres par étage,
+        // relevées sur photo (extras.facadeWindows).
+        { near: [21.8, 24.8, 3], facing: 'north', facade: 'aucune' },
         { northOf: 17, facade: 'verriere' },
         { facing: 'west', northOf: -19.5, facade: 'coque', hull: true },
       ],

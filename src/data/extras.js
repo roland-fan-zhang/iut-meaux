@@ -91,6 +91,20 @@ export const EXTRAS = {
   // u mesuré le long du mur depuis son premier point, y depuis le sol.
   facadeWindows: [
     {
+      // Navire, façade nord à côté de la pointe (vue de la rue Jablinot) : deux fenêtres par étage,
+      // rez-de-chaussée derrière le portail ; bandeau bas au 2e étage, grandes baies sous l'auvent en haut.
+      building: 'BATIMENT0000000336688541',
+      wall: [[25.74, 25.06], [17.84, 24.56]],
+      windows: [
+        [0.85, 3.6, 5.5, 6.8, 2],
+        [4.4, 7.5, 5.5, 6.8, 2],
+        [0.85, 3.6, 9.3, 10.1, 2],
+        [4.4, 7.5, 9.3, 10.1, 2],
+        [0.85, 3.6, 11.8, 14.5, 2],
+        [4.4, 7.5, 11.8, 14.5, 2],
+      ],
+    },
+    {
       // Bâtiment ouest, face sud au pied de la passerelle : une haute fenêtre étroite (d'après photo).
       building: 'BATIMENT0000000336689157',
       wall: [[-2.76, -25.74], [2.24, -25.44]],
