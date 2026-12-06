@@ -16,8 +16,7 @@ export const CONTENU = {
       description:
         "Le grand bâtiment en forme de navire, ouvert en 1992, dont la pointe s'avance vers la rue Jablinot. Une passerelle le relie au bâtiment ouest.",
       points: [
-        'Amphithéâtre Bossuet',
-        'Amphithéâtre Luxembourg',
+        'Amphithéâtres',
         'Salles informatiques',
         'Associations étudiantes',
         'Accès PMR et ascenseur',
