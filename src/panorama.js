@@ -98,6 +98,18 @@ export const PANORAMAS = {
     yaw: 0.05,
     pitch: 0,
     fov: 85, // face à la pelouse, ses bancs et ses tables, devant le bâtiment voisin
+    // Flèche dans le renfoncement éclairé, à côté des poubelles : la porte du hall (x ≈ 1712 px, y ≈ 512 px).
+    // En revenant, on regarde le hall dos à cette porte : le comptoir en bois et l'escalier.
+    liens: [
+      {
+        vers: 'hall',
+        yaw: 2.24,
+        pitch: 0.05,
+        texte: 'Revenir au hall',
+        titre: "Hall d'accueil",
+        arrivee: { yaw: -1.0, pitch: 0 },
+      },
+    ],
   },
 };
 
