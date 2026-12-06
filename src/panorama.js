@@ -6,16 +6,37 @@ import amphiBossuetUrl from './assets/amphi-bossuet-360.jpg';
 
 // Vues à 360° (photos équirectangulaires 2:1), affichées en plein écran avec Marzipano :
 // on regarde autour en glissant, on zoome en pinçant, et la vue tourne seule quand personne ne touche.
-// yaw / pitch : direction regardée à l'ouverture (radians ; yaw 0 = milieu de la photo, + vers la droite) ;
-// fov : champ vertical à l'ouverture, en degrés (75 par défaut).
+// yaw / pitch : direction regardée à l'ouverture (radians ; yaw 0 = milieu de la photo, + vers la droite,
+// pitch + vers le bas) ; fov : champ vertical à l'ouverture, en degrés (75 par défaut).
+// liens : flèches posées dans la photo pour passer à une autre vue ; yaw / pitch : position de la flèche,
+// vers : vue d'arrivée, texte : étiquette de la flèche, titre : titre affiché à l'arrivée.
+// Depuis un point (x, y) de la photo en pixels : yaw = (x / largeur − 0,5) × 2π ; pitch = (y / hauteur − 0,5) × π.
 export const PANORAMAS = {
   hall: { url: hallUrl, width: 2000, yaw: 0.35, pitch: 0 }, // colonne, distributeurs et banque d'accueil
-  entree: { url: entreeUrl, width: 2000, yaw: 1.2, pitch: 0.14, fov: 85 }, // face aux portes, sous l'enseigne de l'IUT
+  entree: {
+    url: entreeUrl,
+    width: 2000,
+    yaw: 1.2,
+    pitch: 0.14,
+    fov: 85, // face aux portes, sous l'enseigne de l'IUT
+    // Flèche sur la porte double (x ≈ 1480 px, y ≈ 515 px dans la photo).
+    liens: [{ vers: 'hall', yaw: 1.5, pitch: 0.05, texte: 'Entrer dans le hall', titre: "Hall d'accueil" }],
+  },
   amphiLuxembourg: { url: amphiLuxembourgUrl, width: 2000, yaw: 0, pitch: -0.05, fov: 85 }, // depuis les gradins, face à l'écran
   amphiBossuet: { url: amphiBossuetUrl, width: 2000, yaw: 0.75, pitch: -0.05, fov: 85 }, // depuis les gradins, face à l'écran
 };
 
 const DEG = Math.PI / 180;
+
+// Zoom limité entre 35° et 100° de champ vertical : la photo reste nette sans effet « fish-eye ».
+const LIMITER = Marzipano.util.compose(
+  Marzipano.RectilinearView.limit.vfov(35 * DEG, 100 * DEG),
+  Marzipano.RectilinearView.limit.hfov(35 * DEG, 140 * DEG),
+  Marzipano.RectilinearView.limit.pitch(-80 * DEG, 80 * DEG),
+);
+
+const ARROW =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.5"/><path d="m5.8 11.5 6.2-6.2 6.2 6.2"/></svg>';
 
 export function createPanoramaViewer({ onOpen, onClose } = {}) {
   const overlay = document.getElementById('pano');
@@ -23,9 +44,70 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
   const title = document.getElementById('pano-title');
   const hint = document.getElementById('pano-hint');
   let viewer = null;
+  let scenes = {}; // vues déjà chargées dans le visualiseur ouvert, par clé
   let currentView = null;
+  let moving = false; // passage d'une vue à l'autre en cours
 
   document.getElementById('pano-close').addEventListener('click', () => api.close());
+
+  /** Vue `key` dans le visualiseur ouvert (créée au premier besoin, avec ses flèches). */
+  function sceneFor(key) {
+    if (scenes[key]) return scenes[key];
+    const pano = PANORAMAS[key];
+    const scene = viewer.createScene({
+      source: Marzipano.ImageUrlSource.fromString(pano.url),
+      geometry: new Marzipano.EquirectGeometry([{ width: pano.width }]),
+      view: new Marzipano.RectilinearView({ yaw: pano.yaw, pitch: pano.pitch, fov: (pano.fov ?? 75) * DEG }, LIMITER),
+      pinFirstLevel: true, // charge toute la photo tout de suite
+    });
+    scenes[key] = scene;
+    for (const link of pano.liens ?? []) {
+      if (!PANORAMAS[link.vers]) continue;
+      scene.hotspotContainer().createHotspot(linkHotspot(link), { yaw: link.yaw, pitch: link.pitch });
+      sceneFor(link.vers); // vue d'arrivée chargée à l'avance : pas d'écran noir pendant le fondu
+    }
+    return scene;
+  }
+
+  /** Flèche ronde et son étiquette ; la toucher fait passer à la vue liée. */
+  function linkHotspot(link) {
+    const el = document.createElement('div');
+    el.className = 'pano-link';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pano-link-btn';
+    button.innerHTML = `<span class="pano-link-icon">${ARROW}</span><span class="pano-link-text"></span>`;
+    button.querySelector('.pano-link-text').textContent = link.texte;
+    el.append(button);
+    // Toucher la flèche ne doit pas faire glisser la vue en même temps.
+    for (const type of ['pointerdown', 'mousedown', 'touchstart', 'wheel']) el.addEventListener(type, (e) => e.stopPropagation());
+    button.addEventListener('click', () => follow(link));
+    return el;
+  }
+
+  /** Affiche la vue `key`, face à sa direction d'ouverture. */
+  function show(key, label, transitionDuration = 0) {
+    const pano = PANORAMAS[key];
+    const scene = sceneFor(key);
+    const fov = (pano.fov ?? 75) * DEG;
+    scene.view().setParameters({ yaw: pano.yaw, pitch: pano.pitch, fov });
+    scene.switchTo({ transitionDuration });
+    currentView = scene.view();
+    title.textContent = label;
+    // Sans contact pendant 4 s, la vue tourne lentement, comme une visite guidée.
+    viewer.setIdleMovement(4000, Marzipano.autorotate({ yawSpeed: 0.05, targetPitch: 0, targetFov: fov }));
+  }
+
+  /** On s'avance vers la flèche, puis la vue suivante apparaît en fondu. */
+  function follow(link) {
+    if (moving || !viewer) return;
+    moving = true;
+    const v = viewer;
+    v.scene().lookTo({ yaw: link.yaw, pitch: link.pitch, fov: 45 * DEG }, { transitionDuration: 700 }, () => {
+      if (viewer === v) show(link.vers, link.titre, 900);
+      moving = false;
+    });
+  }
 
   const api = {
     get isOpen() {
@@ -39,33 +121,15 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
 
     /** Ouvre la vue 360° `key` (voir PANORAMAS) avec son titre. */
     open(key, label = '') {
-      const pano = PANORAMAS[key];
-      if (!pano) return;
+      if (!PANORAMAS[key]) return;
       if (viewer) viewer.destroy();
       overlay.hidden = false;
-      title.textContent = label;
       hint.classList.remove('is-hidden');
       setTimeout(() => hint.classList.add('is-hidden'), 5000);
-
       viewer = new Marzipano.Viewer(stage, { controls: { mouseViewMode: 'drag' } });
-      // Zoom limité entre 35° et 100° de champ vertical : la photo reste nette sans effet « fish-eye ».
-      const limiter = Marzipano.util.compose(
-        Marzipano.RectilinearView.limit.vfov(35 * DEG, 100 * DEG),
-        Marzipano.RectilinearView.limit.hfov(35 * DEG, 140 * DEG),
-        Marzipano.RectilinearView.limit.pitch(-80 * DEG, 80 * DEG),
-      );
-      const fov = (pano.fov ?? 75) * DEG;
-      const view = new Marzipano.RectilinearView({ yaw: pano.yaw, pitch: pano.pitch, fov }, limiter);
-      currentView = view;
-      const scene = viewer.createScene({
-        source: Marzipano.ImageUrlSource.fromString(pano.url),
-        geometry: new Marzipano.EquirectGeometry([{ width: pano.width }]),
-        view,
-        pinFirstLevel: true,
-      });
-      scene.switchTo({ transitionDuration: 0 });
-      // Sans contact pendant 4 s, la vue tourne lentement, comme une visite guidée.
-      viewer.setIdleMovement(4000, Marzipano.autorotate({ yawSpeed: 0.05, targetPitch: 0, targetFov: fov }));
+      scenes = {};
+      moving = false;
+      show(key, label);
       onOpen?.();
     },
 
@@ -75,6 +139,8 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
         viewer.destroy(); // libère la mémoire graphique : la borne tourne toute la journée
         viewer = null;
       }
+      scenes = {};
+      moving = false;
       overlay.hidden = true;
       onClose?.();
     },
