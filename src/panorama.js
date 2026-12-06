@@ -92,28 +92,24 @@ export function createPanoramaViewer({ onOpen, onClose } = {}) {
     return el;
   }
 
-  /** Affiche la vue `key`, face à sa direction d'ouverture. */
-  function show(key, label, transitionDuration = 0) {
+  /** Affiche la vue `key`, face à sa direction d'ouverture (en fondu sur `transitionDuration` ms). */
+  function show(key, label, transitionDuration = 0, done) {
     const pano = PANORAMAS[key];
     const scene = sceneFor(key);
     const fov = (pano.fov ?? 75) * DEG;
     scene.view().setParameters({ yaw: pano.yaw, pitch: pano.pitch, fov });
-    scene.switchTo({ transitionDuration });
+    scene.switchTo({ transitionDuration }, done);
     currentView = scene.view();
     title.textContent = label;
     // Sans contact pendant 4 s, la vue tourne lentement, comme une visite guidée.
     viewer.setIdleMovement(4000, Marzipano.autorotate({ yawSpeed: 0.05, targetPitch: 0, targetFov: fov }));
   }
 
-  /** On s'avance vers la flèche, puis la vue suivante apparaît en fondu. */
+  /** La vue suivante apparaît en fondu par-dessus la vue actuelle, qui ne bouge pas. */
   function follow(link) {
     if (moving || !viewer) return;
     moving = true;
-    const v = viewer;
-    v.scene().lookTo({ yaw: link.yaw, pitch: link.pitch, fov: 45 * DEG }, { transitionDuration: 700 }, () => {
-      if (viewer === v) show(link.vers, link.titre, 900);
-      moving = false;
-    });
+    show(link.vers, link.titre, 700, () => (moving = false));
   }
 
   const api = {
