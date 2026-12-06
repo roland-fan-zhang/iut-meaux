@@ -322,7 +322,8 @@ export function buildWorld(site, extras) {
     const b = site.buildings[index];
     const cfg = iutConfig[b.id];
     const builder = builderFor(cfg ? cfg.tone || 'iut' : 'neighbor');
-    addHollowTip(builder, tip, { aBid: index, aHeight: b.h, aU: 0, aBay: 1, aWall: 0, aStyle: 0 });
+    // Murs jusqu'en haut de l'acrotère, toit à la hauteur de celui du bâtiment.
+    addHollowTip(builder, tip, b.h, b.h - (cfg?.parapet ?? 0), { aBid: index, aHeight: b.h, aU: 0, aBay: 1, aWall: 0, aStyle: 0 });
   }
 
   const tones = { iut: C.iut, concrete: C.concrete, neighbor: C.neighbor };
@@ -398,38 +399,37 @@ function joinOutline(ring, wallRings, maxGap = 1.5, overlap = 0.15) {
 }
 
 /**
- * Pointe creuse (proue du navire) : socle plein jusqu'à la terrasse, garde-corps au bord, lame haute
- * mince le long du contour (découpée autour des ouvertures), poteaux entre la terrasse et la lame.
- * Le contour va de la base est à la base ouest en passant par la proue (sens trigo : intérieur à gauche).
+ * Pointe creuse (proue du navire), de bas en haut : socle plein dont le dessus est une terrasse
+ * (garde-corps au bord), niveau ouvert sur poteaux, puis un étage fermé : plancher, murs minces le long
+ * du contour (raccordés en onglet pour une pointe nette, ouvertures découpées), toit à la hauteur
+ * `roof` des autres toits, murs prolongés en acrotère jusqu'à `top`.
+ * Le contour va de la base est à la base ouest en passant par la proue (sens trigo : intérieur à gauche) ;
+ * sa base est le mur du bâtiment, contre lequel s'appuient les dalles et les murs.
  */
-function addHollowTip(builder, { outline, podium, railing, blade, thickness, openings = [], columns = [] }, extra) {
+function addHollowTip(builder, { outline, podium, railing, floor, thickness, openings = [], columns = [] }, top, roof, extra) {
   const t = thickness;
-  // Socle : toute l'emprise de la pointe, fermée par sa base.
-  addPrism(builder, outline, 0, podium, extra);
+  const cum = cumulativeLengths(outline);
+  const inner = insetTip(outline, t);
 
-  const cum = [0];
-  for (let i = 1; i < outline.length; i++) cum.push(cum[i - 1] + Math.hypot(outline[i][0] - outline[i - 1][0], outline[i][1] - outline[i - 1][1]));
-  const frame = (s) => {
-    let i = 0;
-    while (i < outline.length - 2 && s > cum[i + 1]) i++;
-    const [ae, an] = outline[i], [be, bn] = outline[i + 1];
-    const len = cum[i + 1] - cum[i] || 1;
-    const k = (s - cum[i]) / len;
-    const de = (be - ae) / len, dn = (bn - an) / len;
-    return { p: [ae + (be - ae) * k, an + (bn - an) * k], dir: [de, dn], inward: [-dn, de] };
-  };
-  const inside = (s, d) => {
-    const { p, inward } = frame(s);
-    return [p[0] + inward[0] * d, p[1] + inward[1] * d];
-  };
+  addPrism(builder, outline, 0, podium, extra); // socle
+  addRailing(builder, insetTip(outline, t / 2), railing, podium, extra, 0.25); // garde-corps de la terrasse
+  addPrism(builder, inner, floor, t, extra); // plancher de l'étage
+  addPrism(builder, inner, roof - t, t, extra); // toit
 
-  // Garde-corps de la terrasse, juste à l'intérieur du bord.
-  const edge = [];
-  for (let i = 0; i < outline.length; i++) edge.push(inside(Math.min(Math.max(cum[i], 0.01), cum[cum.length - 1] - 0.01), t / 2));
-  addRailing(builder, edge, railing, podium, extra, 0.25);
-
-  // Lame haute : un morceau de mur mince par tronçon, coupé aux bords des ouvertures.
+  // Murs : un morceau par tronçon du contour, coupé aux bords des ouvertures. Chaque morceau va du bord
+  // du contour à sa parallèle intérieure ; aux angles, les morceaux voisins se rejoignent en onglet.
   for (let i = 0; i < outline.length - 1; i++) {
+    const A = outline[i], B = outline[i + 1];
+    const len = cum[i + 1] - cum[i];
+    const dir = [(B[0] - A[0]) / len, (B[1] - A[1]) / len];
+    const QA = inner[i], QB = inner[i + 1];
+    const innerLen = Math.hypot(QB[0] - QA[0], QB[1] - QA[1]);
+    const shift = (A[0] - QA[0]) * dir[0] + (A[1] - QA[1]) * dir[1]; // recul de l'onglet en A
+    const outerAt = (s) => [A[0] + dir[0] * (s - cum[i]), A[1] + dir[1] * (s - cum[i])];
+    const innerAt = (s) => {
+      const l = Math.min(Math.max(s - cum[i] + shift, 0), innerLen);
+      return [QA[0] + dir[0] * l, QA[1] + dir[1] * l];
+    };
     const cuts = [cum[i], cum[i + 1]];
     for (const o of openings) for (const s of [o.s0, o.s1]) if (s > cum[i] && s < cum[i + 1]) cuts.push(s);
     cuts.sort((a, b) => a - b);
@@ -438,17 +438,42 @@ function addHollowTip(builder, { outline, podium, railing, blade, thickness, ope
       if (s1 - s0 < 0.01) continue;
       const mid = (s0 + s1) / 2;
       const hole = openings.find((o) => mid > o.s0 && mid < o.s1);
-      const bands = hole ? [[blade[0], hole.y0], [hole.y1, blade[1]]] : [blade];
-      const { dir } = frame(mid);
-      for (const [y0, y1] of bands) addOrientedBox(builder, inside(mid, t / 2), dir, (s1 - s0) / 2, t / 2, y0, y1 - y0, extra);
+      const bands = hole ? [[floor, hole.y0], [hole.y1, top]] : [[floor, top]];
+      const piece = [outerAt(s0), outerAt(s1), k === cuts.length - 2 ? QB : innerAt(s1), k === 0 ? QA : innerAt(s0)];
+      for (const [y0, y1] of bands) addPrism(builder, piece, y0, y1 - y0, extra);
     }
   }
 
-  // Poteaux entre la terrasse et la lame.
+  // Poteaux sous les murs, entre la terrasse et le plancher de l'étage.
   for (const s of columns) {
-    const [ce, cn] = inside(s, t / 2);
-    addBox(builder, [ce - 0.17, cn - 0.17, ce + 0.17, cn + 0.17], podium, blade[0] - podium, extra);
+    const i = Math.max(0, Math.min(outline.length - 2, cum.findIndex((c) => c >= s) - 1));
+    const [ae, an] = outline[i], [be, bn] = outline[i + 1];
+    const k = (s - cum[i]) / (cum[i + 1] - cum[i]);
+    const len = cum[i + 1] - cum[i];
+    const ce = ae + (be - ae) * k - ((bn - an) / len) * (t / 2), cn = an + (bn - an) * k + ((be - ae) / len) * (t / 2);
+    addBox(builder, [ce - 0.17, cn - 0.17, ce + 0.17, cn + 0.17], podium, floor - podium, extra);
   }
+}
+
+/**
+ * Contour ouvert (sens trigo, refermé par sa base) décalé de `d` vers l'intérieur, en onglet aux angles.
+ * La base n'est pas décalée : les deux bouts glissent le long d'elle.
+ */
+function insetTip(outline, d) {
+  const n = outline.length;
+  const normal = (a, b) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+  };
+  const base = normal(outline[n - 1], outline[0]);
+  return outline.map((p, i) => {
+    // Point à la distance da du côté a (côté précédent) et db du côté b (côté suivant).
+    const a = i === 0 ? base : normal(outline[i - 1], p), da = i === 0 ? 0 : d;
+    const b = i === n - 1 ? base : normal(p, outline[i + 1]), db = i === n - 1 ? 0 : d;
+    const det = a[0] * b[1] - a[1] * b[0];
+    if (Math.abs(det) < 1e-6) return [p[0] + a[0] * d, p[1] + a[1] * d];
+    return [p[0] + (da * b[1] - a[1] * db) / det, p[1] + (a[0] * db - da * b[0]) / det];
+  });
 }
 
 /** Point le plus proche sur les murs (anneaux en sens trigo), avec la direction du mur. */
