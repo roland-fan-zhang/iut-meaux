@@ -88,8 +88,9 @@ export const EXTRAS = {
   // Pointe du navire (« pique ») : creuse en réalité (d'après photos). Le volume plein du bâtiment
   // s'arrête à la base de la pointe. À la place : un socle plein dont le dessus est une terrasse avec
   // garde-corps, un niveau ouvert sur poteaux (on y voit la façade vitrée en retrait), puis un étage
-  // couvert (plancher, murs de béton minces, toit) : balcon ouvert côté est, avec garde-corps, et grande
-  // ouverture dans le mur ouest. Le bout de la proue reste plein. s = distance le long du contour (m).
+  // couvert (plancher, murs de béton minces, toit) : balcon ouvert côté est, avec garde-corps ; côté ouest,
+  // mur plus haut que l'étage (il descend sous le plancher), percé d'une longue fente jusqu'au bâtiment.
+  // Le bout de la proue reste plein. s = distance le long du contour (m).
   hollowTips: [
     {
       building: 'BATIMENT0000000336688541',
@@ -101,8 +102,9 @@ export const EXTRAS = {
       thickness: 0.3, // murs et dalles
       openings: [
         { s0: 0.5, s1: 11.0, railing: true }, // côté est : balcon couvert, du plancher au toit
-        { s0: 18.0, s1: 23.4, y0: 12.2, y1: 14.6 }, // grande ouverture dans le mur ouest
+        { s0: 18.0, s1: 31.2, y0: 12.9, y1: 13.8 }, // côté ouest : longue fente jusqu'au bâtiment
       ],
+      skirts: [{ s0: 15.3, s1: 31.2, bottom: 10.4 }], // côté ouest : le mur descend sous le plancher
       columns: [7.0, 12.5, 19.5, 27.5], // poteaux sous l'étage
     },
   ],

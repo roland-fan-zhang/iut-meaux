@@ -405,13 +405,14 @@ function joinOutline(ring, wallRings, maxGap = 1.5, overlap = 0.15) {
  * du contour (raccordés en onglet pour une pointe nette, ouvertures découpées), toit à la hauteur
  * `roof` des autres toits, murs prolongés en acrotère jusqu'à `top`.
  * Une ouverture sans y0 / y1 va du plancher au toit : l'étage y devient un balcon couvert
- * (garde-corps si `railing`).
+ * (garde-corps si `railing`). Sur les tronçons `skirts`, le mur descend sous le plancher jusqu'à `bottom`.
  * Le contour va de la base est à la base ouest en passant par la proue (sens trigo : intérieur à gauche) ;
  * sa base est le mur du bâtiment, contre lequel s'appuient les dalles et les murs.
  */
-function addHollowTip(builder, { outline, podium, railing, floor, thickness, openings = [], columns = [] }, top, roof, extra) {
+function addHollowTip(builder, { outline, podium, railing, floor, thickness, openings = [], skirts = [], columns = [] }, top, roof, extra) {
   const t = thickness;
   const cum = cumulativeLengths(outline);
+  const wallBottom = (s) => skirts.find((k) => s > k.s0 && s < k.s1)?.bottom ?? floor;
   const inner = insetTip(outline, t);
   openings = openings.map((o) => ({ ...o, y0: o.y0 ?? floor + t, y1: o.y1 ?? roof - t }));
   for (const o of openings) {
@@ -445,7 +446,8 @@ function addHollowTip(builder, { outline, podium, railing, floor, thickness, ope
       if (s1 - s0 < 0.01) continue;
       const mid = (s0 + s1) / 2;
       const hole = openings.find((o) => mid > o.s0 && mid < o.s1);
-      const bands = hole ? [[floor, hole.y0], [hole.y1, top]] : [[floor, top]];
+      const bottom = wallBottom(mid);
+      const bands = hole ? [[bottom, hole.y0], [hole.y1, top]] : [[bottom, top]];
       const piece = [outerAt(s0), outerAt(s1), k === cuts.length - 2 ? QB : innerAt(s1), k === 0 ? QA : innerAt(s0)];
       for (const [y0, y1] of bands) addPrism(builder, piece, y0, y1 - y0, extra);
     }
@@ -458,7 +460,7 @@ function addHollowTip(builder, { outline, podium, railing, floor, thickness, ope
     const k = (s - cum[i]) / (cum[i + 1] - cum[i]);
     const len = cum[i + 1] - cum[i];
     const ce = ae + (be - ae) * k - ((bn - an) / len) * (t / 2), cn = an + (bn - an) * k + ((be - ae) / len) * (t / 2);
-    addBox(builder, [ce - 0.17, cn - 0.17, ce + 0.17, cn + 0.17], podium, floor - podium, extra);
+    addBox(builder, [ce - 0.17, cn - 0.17, ce + 0.17, cn + 0.17], podium, wallBottom(s) - podium, extra);
   }
 }
 
