@@ -7,6 +7,8 @@ export const CONTENU = {
   batiments: {
     BATIMENT0000000336688541: {
       nom: 'Bâtiment principal',
+      // Vue à 360° : photo dans src/assets, déclarée dans src/panorama.js (clé image).
+      panorama: { image: 'hall', bouton: 'Le hall en 360°', titre: "Hall d'accueil" },
       description:
         "Le grand bâtiment en forme de navire, ouvert en 1992, dont la pointe s'avance vers la rue Jablinot. Une passerelle le relie au bâtiment ouest.",
       points: [

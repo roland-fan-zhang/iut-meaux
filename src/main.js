@@ -17,6 +17,7 @@ import { CONTENU } from './data/contenu.js';
 import { createPanels } from './panels.js';
 import { createItineraries } from './itinerary.js';
 import { createAttract } from './attract.js';
+import { createPanoramaViewer } from './panorama.js';
 
 const DEG = Math.PI / 180;
 const ui = createUI();
@@ -77,11 +78,14 @@ function viewFor(id) {
   return frameOnScreen(corners, (90 - v.elevation) * DEG, v.azimuth * DEG);
 }
 const itineraries = createItineraries(scene, EXTRAS, world.entrances[0]);
+// Vue à 360° en plein écran ; le rendu 3D est suspendu tant qu'elle est ouverte.
+const panorama = createPanoramaViewer();
 const panels = createPanels({
   onView: (id) => goToView(id),
   onItinerary: (id) => showItinerary(id),
   onItineraryClose: () => clearItinerary(),
   onPanelClose: () => select(null),
+  onPanorama: (key, label) => panorama.open(key, label),
 });
 panels.setRoutes(itineraries.routes);
 
@@ -193,6 +197,7 @@ const attract = createAttract({
   showViewPlace,
   replayIntro: () => startIntro(),
   onEnter: () => {
+    panorama.close();
     select(null);
     panels.close();
     panels.setActiveView(null);
@@ -206,7 +211,7 @@ const attract = createAttract({
 });
 
 // Accès depuis la console pendant le développement uniquement.
-if (import.meta.env.DEV) window.__iut = { THREE, renderer, scene, camera, rig, pipeline, siteUniforms, world, life, itineraries, attract, panels, intro: () => intro };
+if (import.meta.env.DEV) window.__iut = { THREE, renderer, scene, camera, rig, pipeline, siteUniforms, world, life, itineraries, attract, panels, panorama, intro: () => intro };
 
 // --- Apparition par balayage --------------------------------------------------------------
 const intro = { t: 0, active: false };
@@ -359,7 +364,10 @@ window.addEventListener('keydown', (e) => {
   onActivity();
   switch (e.key.toLowerCase()) {
     case 'r': goToView('ensemble'); break;
-    case 'escape': select(null); panels.close(); clearItinerary(); break;
+    case 'escape':
+      if (panorama.isOpen) panorama.close();
+      else { select(null); panels.close(); clearItinerary(); }
+      break;
     case 'v': lastActivity = -Infinity; break; // passer tout de suite en mode veille (test)
     case 'i': startIntro(); break;
     case 'f': toggleFullscreen(); break;
@@ -415,8 +423,10 @@ renderer.setAnimationLoop((now) => {
   updateLabel();
   updateEntranceLabel();
   updateStartLabel();
-  pipeline.render();
-  trackPerformance(frameMs);
+  if (!panorama.isOpen) {
+    pipeline.render();
+    trackPerformance(frameMs);
+  }
 
   const idle = now - lastActivity;
   if (!intro.active && !attract.active && idle > CONFIG.idleHintSeconds * 1000) ui.showHint();

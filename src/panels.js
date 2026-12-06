@@ -14,6 +14,7 @@ const ICONS = {
   formations: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>',
   telephone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
   chevron: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
+  vue360: '<circle cx="12" cy="12" r="2.6"/><path d="M8.2 15.7C5.1 15.1 3 13.7 3 12c0-2.2 4-4 9-4s9 1.8 9 4c0 1.9-3 3.5-7.2 3.9"/><path d="m11.4 13.9 2.4 2-2.4 2"/>',
   itineraires: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
 };
 
@@ -22,7 +23,7 @@ const icon = (name) =>
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClose }) {
+export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClose, onPanorama }) {
   const dockViews = document.getElementById('dock-views');
   const panel = document.getElementById('panel');
   const body = document.getElementById('panel-body');
@@ -67,6 +68,7 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
     if (t.dataset.action) api.toggle(t.dataset.action, true);
     if (t.dataset.route) onItinerary(t.dataset.route);
     if (t.dataset.formation) api.showQr(CONTENU.formations.liste[Number(t.dataset.formation)]);
+    if (t.dataset.panorama) onPanorama?.(t.dataset.panorama, t.dataset.label);
   });
 
   function open(newKind, html) {
@@ -100,6 +102,7 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
          <div class="panel-actions">
            <button class="panel-btn is-primary" data-action="itineraires">${icon('itineraires')}<span>Venir jusqu'à l'entrée</span></button>
            <button class="panel-btn" data-action="formations">${icon('formations')}<span>Les formations</span></button>
+           ${c.panorama ? `<button class="panel-btn" data-panorama="${esc(c.panorama.image)}" data-label="${esc(c.panorama.titre)}">${icon('vue360')}<span>${esc(c.panorama.bouton)}</span></button>` : ''}
          </div>`,
       );
     },
