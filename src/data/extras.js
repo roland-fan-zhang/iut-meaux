@@ -80,13 +80,10 @@ export const EXTRAS = {
   // puis clôture blanche à barreaudage le long du parvis.
   fences: [
     { line: [[-31.5, 35.0], [-1.2, 35.0], [-1.2, -8.5]], height: 1.2 },
-    // Rue Jablinot, de la pointe du navire au bâtiment voisin (d'après photo) : grilles blanches de part
-    // et d'autre du muret du n° 17 ; à l'est du muret, le portail de la cour de service.
-    { line: [[15.56, 33.8], [23.5, 35.36]], height: 1.8 },
-    { line: [[27.5, 36.15], [38.4, 38.3]], height: 1.8 },
+    // Rue Jablinot : grille blanche de la pointe du navire au bâtiment voisin, droite, parallèle à la
+    // façade nord du navire ; elle ferme la cour de service (d'après photo).
+    { line: [[15.56, 33.8], [38.6, 35.26]], height: 1.8 },
   ],
-  // Murets : [line, height, thickness]. Muret du n° 17 (boîtes aux lettres), entre les deux grilles.
-  walls: [{ line: [[23.5, 35.36], [27.5, 36.15]], height: 1.8, thickness: 0.3 }],
 
   // Pointe du navire (« pique ») : creuse en réalité (d'après photos). Le volume plein du bâtiment
   // s'arrête à la base de la pointe. À la place : un socle plein dont le dessus est une terrasse avec
