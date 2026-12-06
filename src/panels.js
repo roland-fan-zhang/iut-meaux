@@ -23,12 +23,6 @@ const icon = (name) =>
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// Élément de la liste d'un bâtiment : texte simple, ou bouton qui ouvre une vue à 360° ({ texte, panorama }).
-const pointItem = (p) =>
-  p.panorama
-    ? `<li><button class="point-btn" data-panorama="${esc(p.panorama.image)}" data-label="${esc(p.panorama.titre ?? p.texte)}"><span>${esc(p.texte)}</span>${icon('vue360')}</button></li>`
-    : `<li>${esc(p.texte ?? p)}</li>`;
-
 export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClose, onPanorama }) {
   const dockViews = document.getElementById('dock-views');
   const panel = document.getElementById('panel');
@@ -107,12 +101,12 @@ export function createPanels({ onView, onItinerary, onItineraryClose, onPanelClo
         `<p class="panel-kicker">IUT de Meaux</p>
          <h2>${esc(c.nom)}</h2>
          ${c.description ? `<p class="panel-desc">${esc(c.description)}</p>` : ''}
-         ${c.points?.length ? `<ul class="panel-points">${c.points.map(pointItem).join('')}</ul>` : ''}
+         ${c.points?.length ? `<ul class="panel-points">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
          <p class="panel-meta">Hauteur : ${height} m</p>
          <div class="panel-actions">
            <button class="panel-btn is-primary" data-action="itineraires">${icon('itineraires')}<span>Venir jusqu'à l'entrée</span></button>
            <button class="panel-btn" data-action="formations">${icon('formations')}<span>Les formations</span></button>
-           ${c.panorama ? `<button class="panel-btn" data-panorama="${esc(c.panorama.image)}" data-label="${esc(c.panorama.titre)}">${icon('vue360')}<span>${esc(c.panorama.bouton)}</span></button>` : ''}
+           ${(c.panoramas ?? []).map((p) => `<button class="panel-btn" data-panorama="${esc(p.image)}" data-label="${esc(p.titre)}">${icon('vue360')}<span>${esc(p.bouton)}</span></button>`).join('')}
          </div>`,
       );
     },

@@ -7,14 +7,16 @@ export const CONTENU = {
   batiments: {
     BATIMENT0000000336688541: {
       nom: 'Bâtiment principal',
-      // Vue à 360° : photo dans src/assets, déclarée dans src/panorama.js (clé image).
-      panorama: { image: 'hall', bouton: 'Le hall en 360°', titre: "Hall d'accueil" },
+      // Vues à 360°, un bouton chacune : photo dans src/assets, déclarée dans src/panorama.js (clé image).
+      panoramas: [
+        { image: 'hall', bouton: 'Le hall en 360°', titre: "Hall d'accueil" },
+        { image: 'amphiLuxembourg', bouton: "L'amphi Luxembourg en 360°", titre: 'Amphi Luxembourg' },
+      ],
       description:
         "Le grand bâtiment en forme de navire, ouvert en 1992, dont la pointe s'avance vers la rue Jablinot. Une passerelle le relie au bâtiment ouest.",
-      // Un point peut ouvrir une vue à 360° : { texte, panorama: { image, titre } } (bouton dans la liste).
       points: [
         'Amphi Bossuet',
-        { texte: 'Amphi Luxembourg', panorama: { image: 'amphiLuxembourg', titre: 'Amphi Luxembourg' } },
+        'Amphi Luxembourg',
         'Salles informatiques',
         'Associations étudiantes',
         'Accès PMR et ascenseur',

@@ -358,30 +358,6 @@ body {
   line-height: 1.5;
 }
 
-.point-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--u) * 0.5);
-  min-height: calc(var(--u) * 2.4);
-  margin: calc(var(--u) * 0.15) 0;
-  padding: 0 calc(var(--u) * 0.8);
-  border: 0;
-  border-radius: 999px;
-  background: rgba(127, 127, 127, 0.14);
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.point-btn svg {
-  flex: none;
-  width: calc(var(--u) * 1.4);
-  height: calc(var(--u) * 1.4);
-  color: var(--accent);
-}
-
 .panel-points li::marker {
   color: var(--accent);
 }
