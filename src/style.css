@@ -90,7 +90,7 @@ body {
   padding: 0.45em 1em;
   border-radius: 999px;
   background: var(--panel);
-  border: 1px solid rgba(62, 140, 255, 0.6);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); /* bleu de la charte, adouci */
   font-size: calc(var(--u) * 1.25);
   white-space: nowrap;
   pointer-events: none;
@@ -790,7 +790,7 @@ body {
   height: calc(var(--u) * 0.8);
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 calc(var(--u) * 0.3) rgba(47, 125, 246, 0.25);
+  box-shadow: 0 0 0 calc(var(--u) * 0.3) color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .route-chip button {
