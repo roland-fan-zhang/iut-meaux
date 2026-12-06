@@ -30,8 +30,8 @@ export const CONTENU = {
       points: [
         'Point de restauration',
         'Bibliothèque universitaire (BU)',
-        'Studio audiovisuel',
         'Salles de réalité virtuelle (VR)',
+        'Studio audiovisuel',
         'Entrée parking',
       ],
     },
