@@ -35,7 +35,7 @@ export const PANORAMAS = {
         vers: 'amphiLuxembourg',
         yaw: -2.83,
         pitch: 0.09,
-        texte: "Aller à l'amphithéâtre Luxembourg",
+        texte: 'Amphithéâtre Luxembourg',
         titre: 'Amphithéâtre Luxembourg',
       },
     ],
