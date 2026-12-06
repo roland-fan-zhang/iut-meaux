@@ -24,9 +24,9 @@ export const PANORAMAS = {
   entree: {
     url: entreeUrl,
     width: 2000,
-    yaw: 1.2,
-    pitch: 0.14,
-    fov: 85, // face aux portes, sous l'enseigne de l'IUT
+    yaw: 1.6,
+    pitch: -0.07,
+    fov: 85, // centré face aux portes, sous l'enseigne de l'IUT
     // Flèche sur la porte double (x ≈ 1480 px, y ≈ 515 px dans la photo).
     liens: [{ vers: 'hall', yaw: 1.5, pitch: 0.05, texte: 'Entrer dans le hall', titre: "Hall d'accueil" }],
   },
