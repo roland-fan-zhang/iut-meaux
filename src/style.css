@@ -125,22 +125,43 @@ body {
   display: none;
 }
 
-/* Bouton 360° à gauche d'une étiquette (« Entrée principale ») : seul élément touchable de l'étiquette. */
+/* Bouton 360° posé à gauche d'une étiquette (« Entrée principale »), séparé d'elle pour qu'on voie
+   qu'il se touche ; l'étiquette reste centrée sur son repère. Seul élément touchable de l'étiquette. */
 .label-360 {
   font: inherit; /* un bouton n'hérite pas de la taille de texte : les em suivent l'étiquette */
+  position: absolute;
+  right: calc(100% + 0.55em);
+  top: 50%;
   display: grid;
   place-items: center;
-  width: 2.3em;
-  height: 2.3em;
-  margin: -0.3em 0 -0.3em -0.65em;
+  width: 2.5em;
+  height: 2.5em;
+  margin-top: -1.25em;
   padding: 0;
-  border: 0;
+  border: 2px solid #fff;
   border-radius: 50%;
   background: var(--accent);
   color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   pointer-events: auto;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  animation: label-360-pulse 2.4s ease-out infinite;
+}
+
+.label-360:active {
+  transform: scale(0.94);
+}
+
+/* Onde qui s'élargit autour du bouton : il invite à toucher. */
+@keyframes label-360-pulse {
+  0% {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(47, 42, 134, 0.45);
+  }
+  70%,
+  100% {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 0 0.7em rgba(47, 42, 134, 0);
+  }
 }
 
 .label-360[hidden] {
