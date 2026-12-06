@@ -129,6 +129,11 @@ export const CONFIG = {
         { near: [-4.3, -19.8, 7], facing: 'north', facade: 'aucune' },
         { near: [-18.2, -13.9, 8], facing: 'north', facade: 'aucune' },
         { near: [-33.5, -7.9, 8], facing: 'north', facade: 'aucune' },
+        // Côté allée Bercheny, au pied de la passerelle (d'après photo) : béton presque aveugle,
+        // une haute fenêtre et un rez-de-chaussée vitré sous la passerelle (extras.facadeWindows).
+        { near: [-2.5, -29.1, 4], facing: 'east', facade: 'aucune' },
+        { near: [-0.26, -25.59, 3], facing: 'south', facade: 'aucune' },
+        { near: [2.1, -22.4, 4], facing: 'east', facade: 'aucune' },
         // Arrière (côté place de Valmy) : vitrage continu, dalles en débord (extras.balconies).
         { facing: 'south', facade: 'continu' },
       ],
@@ -136,7 +141,15 @@ export const CONFIG = {
     // Passerelle (couloir) entre les deux : on passe dessous à pied. Deux étages seulement,
     // alignés sur les deux derniers niveaux du bâtiment en béton : le passage fait donc 8 m de haut.
     // joinTo : dans les données IGN, elle s'arrête à 0,9 m du navire ; ses bouts sont prolongés jusqu'à sa façade.
-    BATIMENT0000002498210998: { facade: 'pont', tone: 'concrete', parapet: 0.8, clearance: 8.0, joinTo: ['BATIMENT0000000336688541'] },
+    BATIMENT0000002498210998: {
+      facade: 'pont',
+      tone: 'concrete',
+      parapet: 0.8,
+      clearance: 8.0,
+      joinTo: ['BATIMENT0000000336688541'],
+      // Face sud : deux grandes fenêtres côté navire, relevées sur photo (extras.facadeWindows).
+      rules: [{ facing: 'south', facade: 'aucune' }],
+    },
   },
 
   // Coque de béton au pied de la verrière du navire : hauteur côté sud et côté proue, débord en tête.

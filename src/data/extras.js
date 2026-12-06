@@ -91,6 +91,32 @@ export const EXTRAS = {
   // u mesuré le long du mur depuis son premier point, y depuis le sol.
   facadeWindows: [
     {
+      // Bâtiment ouest, face sud au pied de la passerelle : une haute fenêtre étroite (d'après photo).
+      building: 'BATIMENT0000000336689157',
+      wall: [[-2.76, -25.74], [2.24, -25.44]],
+      windows: [[0.35, 1.85, 4.0, 7.6]],
+    },
+    {
+      // Bâtiment ouest sous la passerelle, face à l'allée : rez-de-chaussée vitré.
+      building: 'BATIMENT0000000336689157',
+      wall: [[2.24, -25.44], [2.14, -23.24]],
+      windows: [[0.1, 2.1, 0.3, 5.0]],
+    },
+    {
+      building: 'BATIMENT0000000336689157',
+      wall: [[2.14, -23.24], [1.94, -19.44]],
+      windows: [[0.1, 3.7, 0.3, 5.0]],
+    },
+    {
+      // Passerelle, face sud (côté entrée) : deux grandes fenêtres côté navire, une par étage.
+      building: 'BATIMENT0000002498210998',
+      wall: [[2.24, -25.44], [10.36, -24.48]],
+      windows: [
+        [3.0, 7.4, 8.3, 10.9],
+        [2.7, 6.5, 12.0, 14.3],
+      ],
+    },
+    {
       // Mur de l'enseigne (à côté de la passerelle) : colonne de fenêtres côté ouest, rez-de-chaussée vitré.
       building: 'BATIMENT0000000336689157',
       wall: [[1.9, -19.4], [-10.5, -20.2]],
