@@ -36,8 +36,8 @@ export const EXTRAS = {
     { name: 'Pelouse de la cour est', polygon: [[34.57, -4.1], [35.51, -2.9], [40.95, -2.9], [43.06, -38.5], [35.89, -38.5]] },
   ],
 
-  // Cour est, entre le navire et le bâtiment voisin, relevée sur une photo à 360° : sol coulé rouge
-  // (rendu en gris chaud), pelouse bordée le long du voisin avec arbres et tables de pique-nique,
+  // Cour est, entre le navire et le bâtiment voisin, relevée sur une photo à 360° : sol coulé
+  // (même gris que le parvis), pelouse bordée le long du voisin avec arbres et tables de pique-nique,
   // bancs tournés vers le navire, lampadaires à chapeau plat, portail au nord (vers la cour de service),
   // muret surmonté d'une grille au sud. La photo donne ~18 m entre les façades, les contours IGN
   // n'en laissent que 13,3 : les positions en travers sont ramenées à cette largeur, celles le long

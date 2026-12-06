@@ -197,7 +197,7 @@ export function buildWorld(site, extras) {
   // --- Cours, bordures et mobilier (relevés sur photo à 360°) -------------------------
   const courts = new GeometryBuilder();
   for (const p of extras.courts ?? []) addFlatPolygon(courts, [p.polygon], Y.surface);
-  addMesh(courts, siteMaterial(C.court, { roughness: 1 }), { name: 'cours' });
+  addMesh(courts, siteMaterial(C.plaza), { name: 'cours' });
   const curbs = new GeometryBuilder();
   for (const { line, width = 0.15, height = 0.12 } of extras.curbs ?? []) {
     for (let i = 0; i < line.length - 1; i++) {
