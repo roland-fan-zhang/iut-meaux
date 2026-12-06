@@ -15,6 +15,7 @@ import {
   addRibbon,
   addDisc,
   offsetPolyline,
+  subPolyline,
   addSolidLine,
   addDashedLine,
   cumulativeLengths,
@@ -400,9 +401,11 @@ function joinOutline(ring, wallRings, maxGap = 1.5, overlap = 0.15) {
 
 /**
  * Pointe creuse (proue du navire), de bas en haut : socle plein dont le dessus est une terrasse
- * (garde-corps au bord), niveau ouvert sur poteaux, puis un étage fermé : plancher, murs minces le long
+ * (garde-corps au bord), niveau ouvert sur poteaux, puis un étage couvert : plancher, murs minces le long
  * du contour (raccordés en onglet pour une pointe nette, ouvertures découpées), toit à la hauteur
  * `roof` des autres toits, murs prolongés en acrotère jusqu'à `top`.
+ * Une ouverture sans y0 / y1 va du plancher au toit : l'étage y devient un balcon couvert
+ * (garde-corps si `railing`).
  * Le contour va de la base est à la base ouest en passant par la proue (sens trigo : intérieur à gauche) ;
  * sa base est le mur du bâtiment, contre lequel s'appuient les dalles et les murs.
  */
@@ -410,6 +413,10 @@ function addHollowTip(builder, { outline, podium, railing, floor, thickness, ope
   const t = thickness;
   const cum = cumulativeLengths(outline);
   const inner = insetTip(outline, t);
+  openings = openings.map((o) => ({ ...o, y0: o.y0 ?? floor + t, y1: o.y1 ?? roof - t }));
+  for (const o of openings) {
+    if (o.railing) addRailing(builder, offsetPolyline(subPolyline(outline, cum, o.s0, o.s1), t / 2), railing, o.y0, extra, 0.25);
+  }
 
   addPrism(builder, outline, 0, podium, extra); // socle
   addRailing(builder, insetTip(outline, t / 2), railing, podium, extra, 0.25); // garde-corps de la terrasse
