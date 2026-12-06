@@ -30,15 +30,56 @@ export const EXTRAS = {
     { name: 'Place de Valmy', polygon: [[-50, -41], [2, -41], [2, -62], [-50, -62]] },
   ],
 
-  lawns: [{ name: 'Pelouse du parking', polygon: [[-18, 3], [-2, 3], [-2, -3], [-18, -3]] }],
+  lawns: [
+    { name: 'Pelouse du parking', polygon: [[-18, 3], [-2, 3], [-2, -3], [-18, -3]] },
+    // Cour est : bande de pelouse le long du bâtiment voisin, coin nord coupé.
+    { name: 'Pelouse de la cour est', polygon: [[34.57, -4.1], [35.51, -2.9], [40.95, -2.9], [43.06, -38.5], [35.89, -38.5]] },
+  ],
 
-  // Arbres : [x, y, rayon de la couronne]
+  // Cour est, entre le navire et le bâtiment voisin, relevée sur une photo à 360° : sol coulé rouge
+  // (rendu en gris chaud), pelouse bordée le long du voisin avec arbres et tables de pique-nique,
+  // bancs tournés vers le navire, lampadaires à chapeau plat, portail au nord (vers la cour de service),
+  // muret surmonté d'une grille au sud. La photo donne ~18 m entre les façades, les contours IGN
+  // n'en laissent que 13,3 : les positions en travers sont ramenées à cette largeur, celles le long
+  // de la cour (37 m du portail au muret) sont celles de la photo.
+  courts: [
+    {
+      name: 'Cour est',
+      polygon: [[27.83, -38.5], [28.34, -31.84], [28.54, -26.34], [28.24, -19.44], [27.11, -1.5], [41.06, -1.5], [43.24, -38.5]],
+    },
+  ],
+  // Bordures de béton : ligne, largeur, hauteur.
+  curbs: [{ line: [[40.84, -2.9], [35.51, -2.9], [34.57, -4.1], [35.89, -38.5]], width: 0.15, height: 0.12 }],
+  // Bancs (pieds de béton, assise et dossier en lattes) : face = direction du regard une fois assis
+  // (degrés, 0 = est, 90 = nord). Ceux de la cour est longent la bordure, dos à la pelouse.
+  benches: [
+    { at: [34.31, -11.6], face: 183.4 },
+    { at: [34.56, -15.7], face: 183.4 },
+    { at: [34.87, -21.1], face: 183.4 },
+    { at: [35.09, -25.5], face: 183.4 },
+  ],
+  // Tables de pique-nique en béton (plateau et deux bancs) : cap = direction de la longueur.
+  picnicTables: [
+    { at: [37.6, -9], cap: 93.4 },
+    { at: [37.06, -15.5], cap: 93.4 },
+    { at: [37.27, -31], cap: 93.4 },
+  ],
+  // Lampadaires de jardin (mât de 4,4 m, chapeau plat) : [x, y].
+  gardenLamps: [[33.56, -13.6], [33.97, -23.2], [33.96, -32.6]],
+  // Corbeilles sur poteau : [x, y].
+  bins: [[36.16, -19.7]],
+
+  // Arbres : [x, y, rayon de la couronne, hauteur du tronc (facultative)]
   trees: [
     // Bas du parking
     [-30.2, 5.5, 3.0], [-21.7, 6.0, 2.8], [-11.3, 7.0, 3.8], [-1.8, 7.5, 4.0],
     [-7.7, -4.2, 1.6], [-6.0, -9.8, 1.8],
     // Cour de service à l'est du navire
     [32.0, 18.0, 3.0], [31.8, 13.5, 2.4],
+    // Cour est, dans la pelouse le long du voisin : trois grands têtards, jeunes arbres entre eux
+    [38.53, -6.5, 1.5, 5.2], [39.22, -18.1, 1.5, 5.2], [39.79, -27, 1.5, 5.2],
+    [39.08, -3.5, 0.8, 3.2], [39.58, -9.5, 0.8, 3.2], [40.39, -13.5, 0.8, 3.2],
+    [40.18, -22.2, 0.8, 3.2], [39.35, -30.7, 0.8, 3.2], [40.35, -37.8, 0.8, 3.2],
     // Alignement au sud du bâtiment ouest
     [-36, -41.8, 2.6], [-29, -41.8, 2.6], [-20.5, -41, 2.6], [-12.5, -41, 2.6], [-4.5, -40, 2.6],
     // Allée entre la place et le navire (pas d'arbre devant l'entrée : il masquait la porte)
@@ -83,6 +124,10 @@ export const EXTRAS = {
     // Rue Jablinot : grille blanche de la pointe du navire au bâtiment voisin, droite, parallèle à la
     // façade nord du navire ; elle ferme la cour de service (d'après photo).
     { line: [[15.56, 33.8], [38.6, 35.26]], height: 1.8 },
+    // Cour est : portail blanc vers la cour de service (poteaux et lisses, sans barreaux),
+    // muret de béton surmonté d'une grille au sud.
+    { line: [[27.41, -1.5], [40.76, -1.5]], height: 1.2, bars: false },
+    { line: [[28.13, -38.5], [42.94, -38.5]], height: 1.1, wall: 0.5 },
   ],
 
   // Pointe du navire (« pique ») : creuse en réalité (d'après photos). Le volume plein du bâtiment

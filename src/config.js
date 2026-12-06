@@ -10,6 +10,7 @@ const THEMES = {
     parking: '#b1b6bd',
     plaza: '#e9ebee',
     lawn: '#d5d9d8',
+    court: '#dcd6d4', // sol coulé rouge de la cour est, rendu en gris chaud
     path: '#e2e5e8',
     marking: '#ffffff',
     markingDim: '#f3f4f6',
@@ -49,6 +50,7 @@ const THEMES = {
     parking: '#1b1e23',
     plaza: '#2b2f35',
     lawn: '#1d2124',
+    court: '#352f30',
     path: '#20242a',
     marking: '#e4e8ee',
     markingDim: '#8b929b',

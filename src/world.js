@@ -194,6 +194,23 @@ export function buildWorld(site, extras) {
   addMesh(lawns, siteMaterial(C.lawn, { roughness: 1 }), { name: 'pelouses' });
   addMesh(stalls, siteMaterial(C.marking, { roughness: 0.6, emissive: C.marking, emissiveIntensity: 0.15 }), { name: 'places' });
 
+  // --- Cours, bordures et mobilier (relevés sur photo à 360°) -------------------------
+  const courts = new GeometryBuilder();
+  for (const p of extras.courts ?? []) addFlatPolygon(courts, [p.polygon], Y.surface);
+  addMesh(courts, siteMaterial(C.court, { roughness: 1 }), { name: 'cours' });
+  const curbs = new GeometryBuilder();
+  for (const { line, width = 0.15, height = 0.12 } of extras.curbs ?? []) {
+    for (let i = 0; i < line.length - 1; i++) {
+      const [e1, n1] = line[i], [e2, n2] = line[i + 1];
+      const len = Math.hypot(e2 - e1, n2 - n1);
+      if (len < 0.05) continue;
+      // Segments prolongés d'une demi-largeur : les angles restent fermés.
+      addOrientedBox(curbs, [(e1 + e2) / 2, (n1 + n2) / 2], [(e2 - e1) / len, (n2 - n1) / len], len / 2 + width / 2, width / 2, 0, height);
+    }
+  }
+  addMesh(curbs, siteMaterial(C.concrete, { roughness: 0.9 }), { castShadow: true, name: 'bordures de pelouse' });
+  addStreetFurniture(addMesh, extras);
+
   // --- Bâtiments -------------------------------------------------------------------
   const iutConfig = CONFIG.iutBuildings;
   const infos = site.buildings.map((b, index) => {
@@ -372,9 +389,20 @@ export function buildWorld(site, extras) {
   addMesh(doorFrames, siteMaterial(C.iut, { roughness: 0.7 }), { castShadow: true, name: 'encadrements' });
 
   // --- Clôtures --------------------------------------------------------------------
+  // wall : muret de béton (hauteur) sous la grille ; bars: false : poteaux et lisses seulement (portail).
   const fences = new GeometryBuilder();
-  for (const f of extras.fences ?? []) addRailing(fences, f.line, f.height ?? 1.2);
+  const fenceWalls = new GeometryBuilder();
+  for (const f of extras.fences ?? []) {
+    const wall = f.wall ?? 0;
+    addRailing(fences, f.line, f.height ?? 1.2, wall, undefined, f.bars === false ? 0 : 0.25);
+    for (let i = 0; wall > 0 && i < f.line.length - 1; i++) {
+      const [e1, n1] = f.line[i], [e2, n2] = f.line[i + 1];
+      const len = Math.hypot(e2 - e1, n2 - n1);
+      addOrientedBox(fenceWalls, [(e1 + e2) / 2, (n1 + n2) / 2], [(e2 - e1) / len, (n2 - n1) / len], len / 2, 0.14, 0, wall);
+    }
+  }
   addMesh(fences, siteMaterial(C.fence, { roughness: 0.6 }), { castShadow: true, name: 'clôtures' });
+  addMesh(fenceWalls, siteMaterial(C.concrete, { roughness: 0.9 }), { castShadow: true, name: 'murets' });
 
   // --- Enseignes ----------------------------------------------------------------------
   for (const s of extras.signs ?? []) group.add(s.text ? createRaisedLetters(s) : createSign(s));
@@ -740,8 +768,8 @@ function addTrees(group, trees) {
   const s = new THREE.Vector3();
   const p = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
-  trees.forEach(([e, n, r], i) => {
-    const trunkH = 1.8 + r * 0.5;
+  trees.forEach(([e, n, r, trunk], i) => {
+    const trunkH = trunk ?? 1.8 + r * 0.5; // hauteur du tronc donnée pour les arbres taillés (têtards)
     q.setFromAxisAngle(up, i * 1.7);
     crowns.setMatrixAt(i, m.compose(p.set(e, trunkH + r * 0.7, -n), q, s.set(r, r * 0.9, r)));
     trunks.setMatrixAt(i, m.compose(p.set(e, 0, -n), q.identity(), s.set(1, trunkH + r * 0.3, 1)));
@@ -754,6 +782,55 @@ function addTrees(group, trees) {
     group.add(mesh);
   }
   crowns.name = 'arbres';
+}
+
+/**
+ * Mobilier des cours : bancs (pieds de béton, assise et dossier en lattes), tables de pique-nique
+ * en béton, lampadaires de jardin (mât et chapeau plat), corbeilles sur poteau.
+ * Angles en degrés, 0 = est, 90 = nord.
+ */
+function addStreetFurniture(addMesh, extras) {
+  const C = CONFIG.colors;
+  const concrete = new GeometryBuilder();
+  const wood = new GeometryBuilder();
+  const metal = new GeometryBuilder();
+  const dark = new GeometryBuilder();
+  const dir = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+  // Point à `a` m le long de `along` et `c` m sur sa droite.
+  const at = ([e, n], [de, dn], a, c) => [e + de * a + dn * c, n + dn * a - de * c];
+  const ring = ([e, n], r, k) => Array.from({ length: k }, (_, i) => [e + r * Math.cos((2 * Math.PI * i) / k), n + r * Math.sin((2 * Math.PI * i) / k)]);
+
+  for (const { at: p, face } of extras.benches ?? []) {
+    const along = dir(face - 90); // la longueur du banc, assis face à `face` : le dossier est derrière (à droite)
+    for (const a of [-0.72, 0.72]) {
+      addOrientedBox(concrete, at(p, along, a, 0), along, 0.07, 0.27, 0, 0.42); // pied
+      addOrientedBox(concrete, at(p, along, a, 0.22), along, 0.07, 0.06, 0.42, 0.46); // montant du dossier
+    }
+    addOrientedBox(wood, at(p, along, 0, -0.02), along, 0.95, 0.22, 0.42, 0.05); // assise
+    addOrientedBox(wood, at(p, along, 0, 0.25), along, 0.95, 0.025, 0.52, 0.34); // dossier
+  }
+  for (const { at: p, cap } of extras.picnicTables ?? []) {
+    const along = dir(cap);
+    addOrientedBox(concrete, p, along, 0.95, 0.4, 0.68, 0.08); // plateau
+    for (const a of [-0.55, 0.55]) addOrientedBox(concrete, at(p, along, a, 0), along, 0.12, 0.2, 0, 0.68);
+    for (const c of [-0.75, 0.75]) {
+      addOrientedBox(concrete, at(p, along, 0, c), along, 0.95, 0.15, 0.4, 0.06); // bancs
+      for (const a of [-0.55, 0.55]) addOrientedBox(concrete, at(p, along, a, c), along, 0.1, 0.1, 0, 0.4);
+    }
+  }
+  for (const p of extras.gardenLamps ?? []) {
+    addPrism(metal, ring(p, 0.05, 8), 0, 4.3); // mât
+    addPrism(metal, ring(p, 0.09, 8), 4.2, 0.14); // collerette
+    addPrism(metal, ring(p, 0.42, 16), 4.34, 0.06); // chapeau
+  }
+  for (const p of extras.bins ?? []) {
+    addPrism(metal, ring(p, 0.035, 6), 0, 0.95);
+    addPrism(dark, ring([p[0] + 0.2, p[1]], 0.18, 10), 0.4, 0.55);
+  }
+  addMesh(concrete, siteMaterial(C.concrete, { roughness: 0.9 }), { castShadow: true, name: 'bancs et tables' });
+  addMesh(wood, siteMaterial(C.trunk, { roughness: 0.8 }), { castShadow: true, name: 'lattes des bancs' });
+  addMesh(metal, siteMaterial(C.lamp, { roughness: 0.6 }), { castShadow: true, name: 'lampadaires de jardin' });
+  addMesh(dark, siteMaterial(C.wheel, { roughness: 0.7 }), { castShadow: true, name: 'corbeilles' });
 }
 
 /** Lampadaires : mât fin + tête. */
