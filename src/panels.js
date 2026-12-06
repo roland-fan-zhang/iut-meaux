@@ -14,7 +14,8 @@ const ICONS = {
   formations: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>',
   telephone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
   chevron: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
-  vue360: '<circle cx="12" cy="12" r="2.6"/><path d="M8.2 15.7C5.1 15.1 3 13.7 3 12c0-2.2 4-4 9-4s9 1.8 9 4c0 1.9-3 3.5-7.2 3.9"/><path d="m11.4 13.9 2.4 2-2.4 2"/>',
+  // Point de vue au centre, anneau qui tourne autour ; la flèche est à l'avant droit pour ne pas toucher le point.
+  vue360: '<circle cx="12" cy="12" r="2.2"/><path d="M8.58 17.17A10 5.5 0 1 1 15.42 17.17"/><path d="M18.4 18.82 15.42 17.17 17.54 14.5"/>',
   itineraires: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
 };
 
