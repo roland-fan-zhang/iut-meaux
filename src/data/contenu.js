@@ -10,6 +10,7 @@ export const CONTENU = {
       // Vues à 360°, un bouton chacune : photo dans src/assets, déclarée dans src/panorama.js (clé image).
       panoramas: [
         { image: 'hall', bouton: 'Le hall en 360°', titre: "Hall d'accueil" },
+        { image: 'amphiBossuet', bouton: "L'amphi Bossuet en 360°", titre: 'Amphi Bossuet' },
         { image: 'amphiLuxembourg', bouton: "L'amphi Luxembourg en 360°", titre: 'Amphi Luxembourg' },
       ],
       description:

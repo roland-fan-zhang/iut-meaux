@@ -2,6 +2,7 @@ import Marzipano from 'marzipano';
 import hallUrl from './assets/hall-360.jpg';
 import entreeUrl from './assets/entree-360.jpg';
 import amphiLuxembourgUrl from './assets/amphi-luxembourg-360.jpg';
+import amphiBossuetUrl from './assets/amphi-bossuet-360.jpg';
 
 // Vues à 360° (photos équirectangulaires 2:1), affichées en plein écran avec Marzipano :
 // on regarde autour en glissant, on zoome en pinçant, et la vue tourne seule quand personne ne touche.
@@ -11,6 +12,7 @@ export const PANORAMAS = {
   hall: { url: hallUrl, width: 2000, yaw: 0.35, pitch: 0 }, // colonne, distributeurs et banque d'accueil
   entree: { url: entreeUrl, width: 2000, yaw: 1.2, pitch: 0.14, fov: 85 }, // face aux portes, sous l'enseigne de l'IUT
   amphiLuxembourg: { url: amphiLuxembourgUrl, width: 2000, yaw: 0, pitch: -0.05, fov: 85 }, // depuis les gradins, face à l'écran
+  amphiBossuet: { url: amphiBossuetUrl, width: 2000, yaw: 0.75, pitch: -0.05, fov: 85 }, // depuis les gradins, face à l'écran
 };
 
 const DEG = Math.PI / 180;
