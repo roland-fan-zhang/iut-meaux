@@ -371,10 +371,21 @@ export function buildWorld(site, extras) {
   addMesh(doorGlass, siteMaterial(C.glass, { roughness: 0.2 }), { name: 'portes' });
   addMesh(doorFrames, siteMaterial(C.iut, { roughness: 0.7 }), { castShadow: true, name: 'encadrements' });
 
-  // --- Clôtures --------------------------------------------------------------------
+  // --- Clôtures et murets ---------------------------------------------------------------
   const fences = new GeometryBuilder();
   for (const f of extras.fences ?? []) addRailing(fences, f.line, f.height ?? 1.2);
   addMesh(fences, siteMaterial(C.fence, { roughness: 0.6 }), { castShadow: true, name: 'clôtures' });
+  const walls = new GeometryBuilder();
+  for (const w of extras.walls ?? []) {
+    for (let i = 0; i < w.line.length - 1; i++) {
+      const [e1, n1] = w.line[i], [e2, n2] = w.line[i + 1];
+      const len = Math.hypot(e2 - e1, n2 - n1);
+      if (len < 0.01) continue;
+      const center = [(e1 + e2) / 2, (n1 + n2) / 2], dir = [(e2 - e1) / len, (n2 - n1) / len];
+      addOrientedBox(walls, center, dir, len / 2, (w.thickness ?? 0.3) / 2, 0, w.height ?? 1.8);
+    }
+  }
+  addMesh(walls, siteMaterial(C.iut, { roughness: 0.85 }), { castShadow: true, name: 'murets' });
 
   // --- Enseignes ----------------------------------------------------------------------
   for (const s of extras.signs ?? []) group.add(createSign(s));
