@@ -523,8 +523,11 @@ function ruleMatches(rule, [e, n], [ne, nn]) {
   return true;
 }
 
-/** Enseigne en lettres claires sur une façade (texture dessinée à la volée, sans fichier). */
-function createSign({ lines, wall, from, width, bottom, height }) {
+/**
+ * Enseigne en lettres sur une façade (texture dessinée à la volée, sans fichier) :
+ * lignes à initiales le long d'une barre (lines) ou mot seul en capitales espacées (text).
+ */
+function createSign({ lines, text, wall, from, width, bottom, height }) {
   const [[e1, n1], [e2, n2]] = wall;
   const len = Math.hypot(e2 - e1, n2 - n1);
   const de = (e2 - e1) / len, dn = (n2 - n1) / len;
@@ -539,6 +542,49 @@ function createSign({ lines, wall, from, width, bottom, height }) {
   canvas.height = Math.round(height * scale);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = CONFIG.colors.sign;
+  if (text) drawSignWord(ctx, canvas, text);
+  else drawSignLines(ctx, canvas, lines, scale);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+
+  const material = siteMaterial('#ffffff', {
+    map: texture,
+    alphaTest: 0.35,
+    roughness: 0.5,
+    emissive: '#ffffff',
+    emissiveMap: texture,
+    emissiveIntensity: CONFIG.colors.signGlow ?? 0,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+  mesh.position.set(ce, bottom + height / 2, -cn);
+  mesh.rotation.y = Math.atan2(ne, -nn);
+  mesh.name = 'enseigne';
+  return mesh;
+}
+
+/** Mot seul (« IUT » en haut de la proue) : capitales espacées, centrées, sur 80 % de la hauteur. */
+function drawSignWord(ctx, canvas, text) {
+  const layout = (size) => {
+    ctx.font = `700 ${Math.round(size)}px "Segoe UI", Roboto, Arial, sans-serif`;
+    const widths = [...text].map((ch) => ctx.measureText(ch).width);
+    const m = ctx.measureText(text);
+    const spacing = size * 0.25;
+    const total = widths.reduce((t, w) => t + w, 0) + spacing * (widths.length - 1);
+    return { widths, spacing, total, asc: m.actualBoundingBoxAscent, desc: m.actualBoundingBoxDescent };
+  };
+  const probe = layout(100);
+  const l = layout(100 * Math.min((canvas.height * 0.8) / (probe.asc + probe.desc), (canvas.width * 0.96) / probe.total));
+  const baseline = (canvas.height + l.asc - l.desc) / 2;
+  let x = (canvas.width - l.total) / 2;
+  [...text].forEach((ch, i) => {
+    ctx.fillText(ch, x, baseline);
+    x += l.widths[i] + l.spacing;
+  });
+}
+
+/** Lignes à droite d'une barre verticale, initiales agrandies (enseigne « Institut universitaire de technologie »). */
+function drawSignLines(ctx, canvas, lines, scale) {
   // Une ligne = texte à droite de la barre (initiale agrandie), avec un éventuel mot placé
   // à gauche de la barre : { before: 'DE', text: 'TECHNOLOGIE' }. Les initiales forment « IUT ».
   const rows = lines.map((l) => (typeof l === 'string' ? { before: '', text: l } : { before: l.before ?? '', text: l.text }));
@@ -585,23 +631,6 @@ function createSign({ lines, wall, from, width, bottom, height }) {
     ctx.font = normal;
     ctx.fillText(r.text.slice(1), x, baseline);
   });
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-
-  const material = siteMaterial('#ffffff', {
-    map: texture,
-    alphaTest: 0.35,
-    roughness: 0.5,
-    emissive: '#ffffff',
-    emissiveMap: texture,
-    emissiveIntensity: CONFIG.colors.signGlow ?? 0,
-  });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
-  mesh.position.set(ce, bottom + height / 2, -cn);
-  mesh.rotation.y = Math.atan2(ne, -nn);
-  mesh.name = 'enseigne';
-  return mesh;
 }
 
 /** Rangée de places : séparateurs perpendiculaires + ligne de fond. */

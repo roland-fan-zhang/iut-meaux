@@ -219,6 +219,15 @@ export const EXTRAS = {
       bottom: 8.6,
       height: 4.6,
     },
+    {
+      // « IUT » en haut de la proue, sur sa face est, côté rue Jablinot (d'après photo).
+      text: 'IUT',
+      wall: [[16.44, 18.86], [15.54, 34.16]], // face est de la pointe (hollowTips), de la base vers la proue
+      from: 11.6, // sur la partie pleine du mur, entre le balcon (s = 11) et la proue (s = 15,3)
+      width: 3.0,
+      bottom: 14.3,
+      height: 1.2,
+    },
   ],
 
   // Tronçons IGN qui sont en réalité des passages piétons :
